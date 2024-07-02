@@ -632,6 +632,95 @@ application can have direct access to them, bypassing the uploading
 procedure. Also, the full range of hyperparameters can be given to the
 model as a JSON string.
 
+# Illustrative Examples
+
+## Using the CLI to train a LightGBM with hyperparameter tuning  
+First we follow the installation instructions of the README file. In this 
+example we will execute a command inside the docker installation of DeepTSF. The instructions
+for a bare metal installation are similar and can be found in the README file. 
+
+In a new terminal window, you can copy the timeseries file you desire to run into the container, and then run the following to gain access to the container's file system:
+```
+docker cp <path_to_file> DeepTSF-backend:/app
+```
+```
+docker exec -it DeepTSF-backend bash
+```
+
+Now you are running bash in the main DeepTSF container! Choose the directory which best corresponds to your problem, and switch to that:
+
+* ```uc2``` for general problems. The app will execute a national load forecasting use case if from_database is set to true. So preferrably set from_database=False unless you create your own database connection.
+* ```uc6``` and ```uc7``` are related to other use cases and are still under development.
+
+So run the following to set up your working environment: ```cd uc2```
+
+```conda activate DeepTSF_env```
+
+```export MLFLOW_TRACKING_URI=<tracking_uri>```
+
+Then, you can execute any experiment you want. The command we are going to execute is as follows:
+
+```mlflow run --experiment-name example --entry-point exp_pipeline . -P series_csv=user_datasets/Italy.csv -P convert_to_local_tz=false -P day_first=false -P from_database=false -P multiple=false -P imputation_method=peppanen -P resolution=1h -P rmv_outliers=true -P country=IT -P year_range=2015-2022 -P cut_date_val=20200101 -P cut_date_test=20210101 -P test_end_date=20211231 -P scale=true -P darts_model=LightGBM -P hyperparams_entrypoint=LightGBM_example -P loss_function=mape -P opt_test=true -P grid_search=true -P n_trials=100 -P device=gpu -P ignore_previous_runs=t -P forecast_horizon=24 -P m_mase=24 -P analyze_with_shap=False --env-manager=local```
+
+This command trains a LightGBM on the Italy.csv dataset. It also performs hyperparameter tuning on the model, using the grid specified on the endpoint LightGBM_example. This grid is shown below:
+```
+  LightGBM_example:
+    lags: ["list", 1, 2, 4, 8, 16, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240]
+    random_state: 0 
+
+```
+
+We chose to perform an exhaustive search (grid_search=true), as the possible combinations that we are going to test are very few (15). The rest of the parameters of the command are explained above.  
+
+After we start executing the command, the various stages of the pipeline start to be executed. These stages are all logged on mlflow, as illustrated in the image bellow:
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/9d47d388-51f2-46c3-b594-4c1266793519)
+
+### Data loading (load_data)
+First, the load_data stage is executed which performs all validation checks on the dataset, and uploads in on mlflow as an artifact:
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/e7141f5b-2c8c-4d28-9bc5-f531b67127dd)
+
+### Data pre-processing (etl)
+Then, the etl stage is executed, which performs outlier detection and imputation, as well as resampling (if needed, so not here). 
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/ef44227a-f7f1-4c89-9701-6873411f4fef)
+
+The uploaded artifacts after the execution include an interactive diagram of the imputation results:
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/109f7242-588c-475b-b81d-0fd47ef838c2)
+
+Also, similar diagrams are included for outlier detection
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/43bf0ac4-022a-460b-b6ad-cba7a8e13115)
+In this example, no outliers were found, so the diagram has no red circles. csvs that show the imputation and outlier detection performed are also produced. 
+
+### Training and validation (optuna, with Hyperparameter tuning)
+After that, the optuna stage is initiated which runs the hyperparameter tuning 
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/ccdaf357-bbb9-4326-aa23-bdc7032542cf)
+
+Various plots and results are produced, including a history plot that shows the trials that were run and their resulting validation metric (here this is mape)
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/83416611-d38a-4a64-9035-bcad260a32e1)
+
+Also, a plot showing the importance of the hyperparameters is produced. This example's plot is trivial (as we are only testing one parameter), so we will show an example from a different NBEATS run:
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/87b28bc7-c87f-4114-bb75-e63435c626ee)
+
+Finally, a slice plot is produced were all parameters are plotted in diagrams showing their value, and the resulting validation metric
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/d36b1033-9316-48b9-8cd2-9419007a594c)
+
+### Evaluation and explanation (eval)
+In the last step of the pipeline, evaluation of the model is performed. In the metrics section, we upload various metrics tested on the test dataset:
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/9ffb1c96-3be7-46bf-bd83-90d231a90532)
+
+Also, a csv with the predictions is uploaded (predictions.csv), along with an interactive graph showing the results.
+
+![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/36bb933d-65a3-4e0e-8172-c91df00cea29)
+
 # Appendix: MLproject file example
 
 The MLproject file describes the way the ML pipeline is executed. It is
