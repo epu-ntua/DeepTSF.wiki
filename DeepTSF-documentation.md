@@ -171,20 +171,37 @@ The columns that can be present in the long format csv have the following meanin
 
 The checks that are performed when validating a file are the following:
 
-For all time series:
-* The dataframe can not be empty
-* All the dates must be sorted
+Checks for non-multiple timeseries (single timeseries):
+* The dataframe cannot be empty or have just one row (that would make it impossible to infer frequency).
+* The 'Datetime' column must be used as the index.
+* If the timeseries is the main dataset, 'Load' must be the only other column in the dataframe.
+* If the timeseries is a covariate timeseries, there must be only one column in the dataframe named arbitrarily.
+* The 'Datetime' index must have the correct format ('YYYY-MM-DD HH:MM:SS' or 'YYYY-MM-DD', all indeces must have the same format) and be of type pd.Timestamp.
+* The 'Value' column must be of type float.
+* There should be no duplicate dates in the index.
+* All dates must be sorted in chronological order.
 
-For non-multiple time series:
-* Column "Datetime" must be used as an index
-* If the time series is the main dataset, "Value" must be the only other column in the dataframe
-* If the time series is a covariates time series, there must be only one column in the dataframe named arbitrarily
-
-For multiple timeseries:
-* If the format of the file is short, columns Date, ID, and the time columns must exist in any order
-* If the format of the file is long, columns Datetime, ID, and Value must exist in any order
-* Only the permitted column names exist in the dataframe (see Multiple timeseries file format above)
-* All timeseries in the dataframe have the same number of components
+Checks for multiple timeseries:
+* The dataframe cannot be empty
+* Timeseries ID column is set equal to ID if it doesn't exist
+* The dataframe index must be of integer type and an increasing sequence starting from 0 with no missing values.
+* Only the permitted column names exist in the dataframe:
+    * For the short format, 'Date', 'ID', (optionally 'Timeseries ID') must exist in any order, and the rest should 
+        be time columns (they must have names convertible to pd.Timestamp. They are not checked for chronological order.)
+    * For the long format, 'Datetime', 'ID', 'Timeseries ID', 'Value' must exist in any order.
+    If the columns are not in the order presented above, the will be internally converted in the correct order. Time columns will
+    be left as is.
+* The 'Date' or 'Datetime' column must have the correct format
+    * For the long format 'YYYY-MM-DD HH:MM:SS' or 'YYYY-MM-DD', all indeces must have the same format and be convertible to type pd.Timestamp.
+    * For the short format only 'YYYY-MM-DD' is allowed
+* All columns must have the correct types or be able to be converted to them ('datetime64[ns]' for date columns, str for ID columns, and float for value and time columns).
+    Specifically for ID columns, if the have any numerical value that is not strictly an integer, an error will be raised. 
+* Then, the following checks are performed for each timeseries component individually:
+    * There should be no duplicate dates.
+    * All dates must be sorted in chronological order.
+    * Every component must have at least 2 samples, for its frequency to be able to be inferred 
+* All components must have the same resolution.
+* All timeseries in the dataframe must have the same number of components.
 
 The following example files (for the main time series tested by DeepTSF - covariates are explained further bellow) are provided in the folder example_datasets:
 * single_sample_series.csv is a single time series
