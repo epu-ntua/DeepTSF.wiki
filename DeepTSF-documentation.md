@@ -192,7 +192,7 @@ Checks for multiple timeseries:
     If the columns are not in the order presented above, the will be internally converted in the correct order. Time columns will
     be left as is.
 * The 'Date' or 'Datetime' column must have the correct format
-    * For the long format 'YYYY-MM-DD HH:MM:SS' or 'YYYY-MM-DD', all indeces must have the same format and be convertible to type pd.Timestamp.
+    * For the long format 'YYYY-MM-DD HH:MM:SS' or 'YYYY-MM-DD', all indices must have the same format and be convertible to type pd.Timestamp.
     * For the short format only 'YYYY-MM-DD' is allowed
 * All columns must have the correct types or be able to be converted to them ('datetime64[ns]' for date columns, str for ID columns, and float for value and time columns).
     Specifically for ID columns, if the have any numerical value that is not strictly an integer, an error will be raised. 
@@ -351,8 +351,6 @@ Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF 
 * ```future_covs_csv``` (default None), the path to the local time series file to use as future covariates. If future_covs_uri is not None, then this has no effect.
 
 * ```future_covs_uri``` (default None), the uri of the online time series file to use as future covariates. If future_covs_uri is not None, then this is the file DeepTSF will use as future covariates.
-
-* ```day_first``` (default true), whether the date has the day before the month in timeseries file.
 
 * ```multiple``` (default false), whether the file used to extract the main series uses multiple file format. If true, the user could use multiple and / or multivariate series. This applies to the main time series. Covariates can be multivariate, but the number of time series must be the same as the main time series. The only exception to this is if we have multiple time series and a single past or future covariate. In this case, we consider this series to be the covariate to all the main time series.
 
@@ -548,7 +546,7 @@ scale: ["list", "True", "False"]
     - mase 
     - mae
     - rmse
-    - nrmse_max
+    - nrmse_min_max
     - nrmse_mean
 
 * ```grid_search``` (default false), whether to run an exhaustive grid search (if true) or use the tpe method in optuna.
@@ -602,7 +600,7 @@ Instead, the steps that data scientists should follow to run the
 pipeline or set up scheduled executions using Dagster will be outlined.
 At first, to execute the pipeline, the user should navigate as follows:
 
-  1.  By selecting "Overview" and "Jobs" tabs yhe user is able to see the
+  1.  By selecting "Overview" and "Jobs" tabs the user is able to see the
       defined job as well as its schedule.
   
   <figure id="fig:dagster_job">
@@ -677,7 +675,7 @@ So run the following to set up your working environment: ```cd uc2```
 
 Then, you can execute any experiment you want. The command we are going to execute is as follows:
 
-```mlflow run --experiment-name example --entry-point exp_pipeline . -P series_csv=user_datasets/Italy.csv -P convert_to_local_tz=false -P day_first=false -P from_database=false -P multiple=false -P imputation_method=peppanen -P resolution=1h -P rmv_outliers=true -P country=IT -P year_range=2015-2022 -P cut_date_val=20200101 -P cut_date_test=20210101 -P test_end_date=20211231 -P scale=true -P darts_model=LightGBM -P hyperparams_entrypoint=LightGBM_example -P loss_function=mape -P opt_test=true -P grid_search=true -P n_trials=100 -P device=gpu -P ignore_previous_runs=t -P forecast_horizon=24 -P m_mase=24 -P analyze_with_shap=False --env-manager=local```
+```mlflow run --experiment-name example --entry-point exp_pipeline . -P series_csv=user_datasets/Italy.csv -P convert_to_local_tz=false -P from_database=false -P multiple=false -P imputation_method=peppanen -P resolution=1h -P rmv_outliers=true -P country=IT -P year_range=2015-2022 -P cut_date_val=20200101 -P cut_date_test=20210101 -P test_end_date=20211231 -P scale=true -P darts_model=LightGBM -P hyperparams_entrypoint=LightGBM_example -P loss_function=mape -P opt_test=true -P grid_search=true -P n_trials=100 -P device=gpu -P ignore_previous_runs=t -P forecast_horizon=24 -P m_mase=24 -P analyze_with_shap=False --env-manager=local```
 
 This command trains a LightGBM on the Italy.csv dataset. It also performs hyperparameter tuning on the model, using the grid specified on the endpoint LightGBM_example. This grid is shown below:
 ```
@@ -738,6 +736,29 @@ Also, a csv with the predictions is uploaded (predictions.csv), along with an in
 
 ![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/36bb933d-65a3-4e0e-8172-c91df00cea29)
 
+## Using the front-end to train a LightGBM without hyperparameter tuning
+
+We can execute a similar ML pipeline to the aforementioned LightGBM one, with the limitation that we can't perform hyperparameter tuning using the frontend.
+
+We first upload the time series we wish to apply DeepTSF to. The series is checked and validated before being accepted to make sure
+that the rest of the pipeline runs smoothly. In case there was some error with the validation, DeepTSF would specify it, along with the line it occurred in. After that, the user chooses other parameters of the training such as the imputation and the train/test/val split.
+
+![image](https://github.com/user-attachments/assets/718cf7fc-d862-403d-a923-d6b3781804e0)
+
+Then, the user must choose the experiment name they wish to store their pipeline run in. Also, they choose the model they wish to train along with its hyperparameters. In this example we also choose LightGBM.
+
+![image](https://github.com/user-attachments/assets/00fcc588-a264-45e7-b88a-f0c143874b4b)
+
+Afterwards, we choose the forecast horizon in time steps (the exact time of the forecast horizon depends on the resolution of the dataset), and then we press the "EXECUTE" button to start running the pipeline. Pressing "VISIT MLFLOW SERVER" will redirect the user to mlflow to see the results
+
+![image](https://github.com/user-attachments/assets/137c53a4-3e7d-4bd5-88af-67789cda6256)
+
+The resulting pipeline is similar to the one from the previous example, with the exception that hyper-parameter tuning happens instead of training
+ 
+![image](https://github.com/user-attachments/assets/68d9ba3f-db86-44be-8e76-8246c419cf98)
+
+
+
 # Appendix: MLproject file example
 
 The MLproject file describes the way the ML pipeline is executed. It is
@@ -767,7 +788,6 @@ entry_points:
       past_covs_uri: {type: str, default: None}
       future_covs_csv: {type: str, default: None}
       future_covs_uri: {type: str, default: None}
-      day_first: {type: str, default: "true"}
       multiple: {type: str, default: "false"}
       resolution: {type: str, default: None}
       from_database: {type: str, default: "false"}
@@ -775,7 +795,7 @@ entry_points:
       format: {type: str, default: "long"}
 
     command: |
-      python load_raw_data.py --series-csv {series_csv} --series-uri {series_uri} --day-first {day_first} --multiple {multiple} --resolution {resolution} --from-database {from_database} --database-name {database_name} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --format {format}
+      python load_raw_data.py --series-csv {series_csv} --series-uri {series_uri} --multiple {multiple} --resolution {resolution} --from-database {from_database} --database-name {database_name} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --format {format}
 
 
   etl:
@@ -785,7 +805,6 @@ entry_points:
       resolution: {type: str, default: None}
       year_range: {type: str, default: None}
       time_covs: {type: str, default: "false"}
-      day_first: {type: str, default: "true"}
       country: {type: str, default: "PT"}
       std_dev: {type: str, default: 4.5}
       max_thr: {type: str, default: -1}
@@ -799,19 +818,19 @@ entry_points:
       rmv_outliers: {type: str, default: "true"}
       convert_to_local_tz: {type: str, default: "true"}
       ts_used_id: {type: str, default: None}
-      infered_resolution_series: {type: str, default: "15min"}
+      infered_resolution_series: {type: str, default: "15"}
       min_non_nan_interval: {type: str, default: "24"}
       cut_date_val: {type: str, default: None}
-      infered_resolution_past: {type: str, default: "15min"} 
+      infered_resolution_past: {type: str, default: "15"} 
       past_covs_csv: {type: str, default: None} 
       past_covs_uri: {type: str, default: None}
-      infered_resolution_future: {type: str, default: "15min"} 
+      infered_resolution_future: {type: str, default: "15"} 
       future_covs_csv: {type: str, default: None} 
       future_covs_uri: {type: str, default: None}
       resampling_agg_method: {type: str, default: "averaging"}
       format: {type: str, default: "long"}
     command: |
-      python etl.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --day-first {day_first} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --multiple {multiple} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --convert-to-local-tz {convert_to_local_tz} --ts-used-id {ts_used_id} --infered-resolution-series {infered_resolution_series} --min-non-nan-interval {min_non_nan_interval} --cut-date-val {cut_date_val} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --infered-resolution-past {infered_resolution_past}  --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --infered-resolution-future {infered_resolution_future} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --resampling-agg-method {resampling_agg_method} --format {format}
+      python etl.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --multiple {multiple} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --convert-to-local-tz {convert_to_local_tz} --ts-used-id {ts_used_id} --infered-resolution-series {infered_resolution_series} --min-non-nan-interval {min_non_nan_interval} --cut-date-val {cut_date_val} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --infered-resolution-past {infered_resolution_past}  --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --infered-resolution-future {infered_resolution_future} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --resampling-agg-method {resampling_agg_method} --format {format}
 
   train:
     parameters:
@@ -832,13 +851,12 @@ entry_points:
       multiple: {type: str, default: "false"}
       training_dict: {type: str, default: None}
       num_workers: {type: str, default: 4}
-      day_first: {type: str, default: "true"}
       resolution: {type: str, default: None}
       pv_ensemble: {type: str, default: "false"}
       format: {type: str, default: "long"}
 
     command: |
-      python ../training.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --training-dict {training_dict} --cut-date-val {cut_date_val} --num-workers {num_workers} --day-first {day_first} --resolution {resolution} --pv-ensemble {pv_ensemble} --format {format}
+      python ../training.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --training-dict {training_dict} --cut-date-val {cut_date_val} --num-workers {num_workers} --resolution {resolution} --pv-ensemble {pv_ensemble} --format {format}
 
   eval:
     parameters:
@@ -861,7 +879,6 @@ entry_points:
       multiple: {type: str, default: "false"}
       eval_series: {type: str, default: None}
       cut_date_val: {type: str, default: None}
-      day_first: {type: str, default: "true"}
       resolution: {type: str, default: None}
       eval_method: {type: str, default: "ts_ID"}
       evaluate_all_ts: {type: str, default: "false"}
@@ -871,7 +888,7 @@ entry_points:
       format: {type: str, default: "long"}
 
     command: |
-      python ../evaluate_forecasts.py --mode {mode} --series-uri {series_uri} --future-covs-uri {future_covs_uri} --model-type {model_type} --past-covs-uri {past_covs_uri} --scaler-uri {scaler_uri} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --model-uri {model_uri} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --shap-input-length {shap_input_length} --shap-output-length {shap_output_length} --size {size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --cut-date-val {cut_date_val} --day-first {day_first} --resolution {resolution} --eval-method {eval_method} --evaluate-all-ts {evaluate_all_ts} --m-mase {m_mase} --num-samples {num_samples} --pv-ensemble {pv_ensemble} --format {format}
+      python ../evaluate_forecasts.py --mode {mode} --series-uri {series_uri} --future-covs-uri {future_covs_uri} --model-type {model_type} --past-covs-uri {past_covs_uri} --scaler-uri {scaler_uri} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --model-uri {model_uri} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --shap-input-length {shap_input_length} --shap-output-length {shap_output_length} --size {size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --cut-date-val {cut_date_val} --resolution {resolution} --eval-method {eval_method} --evaluate-all-ts {evaluate_all_ts} --m-mase {m_mase} --num-samples {num_samples} --pv-ensemble {pv_ensemble} --format {format}
 
 
   optuna_search:
@@ -899,7 +916,6 @@ entry_points:
       eval_series: {type: str, default: None}
       n_trials: {type: str, default: 100}
       num_workers: {type: str, default: 4}
-      day_first: {type: str, default: "true"}
       eval_method: {type: str, default: "ts_ID"}
       loss_function: {type: str, default: "mape"}
       evaluate_all_ts: {type: str, default: "false"}
@@ -909,7 +925,7 @@ entry_points:
       format: {type: str, default: "long"}
 
     command: |
-      python ../optuna_search.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --resolution {resolution} --year-range {year_range} --darts-model {darts_model} --hyperparams-entrypoint {hyperparams_entrypoint} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --device {device} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --num-workers {num_workers} --day-first {day_first} --eval-method {eval_method} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --grid-search {grid_search} --num-samples {num_samples} --pv-ensemble {pv_ensemble} --format {format}
+      python ../optuna_search.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --resolution {resolution} --year-range {year_range} --darts-model {darts_model} --hyperparams-entrypoint {hyperparams_entrypoint} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --device {device} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --num-workers {num_workers} --eval-method {eval_method} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --grid-search {grid_search} --num-samples {num_samples} --pv-ensemble {pv_ensemble} --format {format}
 
   exp_pipeline:
     parameters:
@@ -934,7 +950,6 @@ entry_points:
       ignore_previous_runs: {type: str, default: "true"}
       scale: {type: str, default: "true"}
       scale_covs: {type: str, default: "true"}
-      day_first: {type: str, default: "true"}
       country: {type: str, default: "PT"}
       std_dev: {type: str, default: 4.5}
       max_thr: {type: str, default: -1}
@@ -969,7 +984,7 @@ entry_points:
       format: {type: str, default: "long"}
 
     command: |
-      python ../experimentation_pipeline.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --ignore-previous-runs {ignore_previous_runs} --scale {scale} --scale-covs {scale_covs} --day-first {day_first} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --shap-data-size {shap_data_size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --opt-test {opt_test} --from-database {from_database} --database-name {database_name} --num-workers {num_workers} --eval-method {eval_method} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --convert-to-local-tz {convert_to_local_tz} --grid-search {grid_search} --shap-input-length {shap_input_length} --ts-used-id {ts_used_id} --m-mase {m_mase} --min-non-nan-interval {min_non_nan_interval} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --num-samples {num_samples} --resampling-agg-method {resampling_agg_method} --pv-ensemble {pv_ensemble} --format {format}
+      python ../experimentation_pipeline.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --ignore-previous-runs {ignore_previous_runs} --scale {scale} --scale-covs {scale_covs} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --shap-data-size {shap_data_size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --opt-test {opt_test} --from-database {from_database} --database-name {database_name} --num-workers {num_workers} --eval-method {eval_method} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --convert-to-local-tz {convert_to_local_tz} --grid-search {grid_search} --shap-input-length {shap_input_length} --ts-used-id {ts_used_id} --m-mase {m_mase} --min-non-nan-interval {min_non_nan_interval} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --num-samples {num_samples} --resampling-agg-method {resampling_agg_method} --pv-ensemble {pv_ensemble} --format {format}
 
 
   inference:
