@@ -236,10 +236,10 @@ Example files are provided for future covariates in the folder example_datasets.
 The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to the above described CLI. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
 
 ## Sign-In and homepage
-The Sign-In page has been developed to provide the capability of logging into the dashboard, as illustrated below:
+The Sign-In page optionally uses keycloak to provide the capability of logging into the dashboard, as illustrated below:
 
 <figure id="fig:signin">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/DeepTSF%20Sign-In.png?raw=true" style="width:7cm" />
+![image](https://github.com/user-attachments/assets/e931e39d-aac0-4c94-9e1b-0e409ca99521)
 </figure>
 
 After signing in, the homepage displays the main capabilities of the dashboard in head titles, as illustrated below:
