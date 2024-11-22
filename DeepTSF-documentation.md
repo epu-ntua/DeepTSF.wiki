@@ -238,14 +238,12 @@ The DeepTSF UI runs by default at port 3000. However, this can be modified by th
 ## Sign-In and homepage
 The Sign-In page optionally uses keycloak to provide the capability of logging into the dashboard, as illustrated below:
 
-<figure id="fig:signin">
 ![image](https://github.com/user-attachments/assets/e931e39d-aac0-4c94-9e1b-0e409ca99521)
-</figure>
 
 After signing in, the homepage displays the main capabilities of the dashboard in head titles, as illustrated below:
-<figure id="fig:homepage">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/DeepTSF%20Homepage.png?raw=true" style="width:15cm" />
-</figure>
+
+![image](https://github.com/user-attachments/assets/ff0ef5d8-adf5-4cfb-b19d-2aabaee4791c)
+
 
 Visually, the homepage is separated in horizontal sections, one for each one of the UI’s main functionalities.
 
@@ -255,9 +253,7 @@ This page enables the execution of an experiment, after uploading the
 desired dataset in csv format and configuring key parameters of the
 model pre-processing, training and model evaluation steps: 
 
-<figure id="fig:forecast">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/DeepTSF%20Forecast.png?raw=true" style="width:15cm" />
-</figure>
+![image](https://github.com/user-attachments/assets/f8aeff58-aee9-4734-9745-dfe46d9440ca)
 
 Note that the functionalities provided here are a subset of the operations allowed by the CLI. 
 More specifically, only a small part of the pipeline parameters can be set
@@ -290,13 +286,9 @@ can access a number of comprehensive experiment details. Moreover, upon
 clicking the "LOAD METRICS", two charts are displayed on the bottom of
 the page, as demonstrated below:
 
-<figure id="fig:metrics">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/metrics.png?raw=true" style="width:15cm" />
-</figure>
+![image](https://github.com/user-attachments/assets/d1de283c-b744-4d9c-bd06-ce93aebb76b3)
 
-<figure id="fig:actualvsforecast">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/forecastvsactual.png?raw=true" style="width:15cm" />
-</figure>
+![image](https://github.com/user-attachments/assets/d726fa90-4db8-4256-9b5b-5b3f4dc2873e)
 
 The first chart presents the model evaluation metrics of the specified
 experiment, while the second one offers a visual comparison of the
@@ -310,9 +302,7 @@ The system monitoring page presents a user interface that showcases
 real-time data pertaining to the overall memory, GPU, and CPU
 utilization of the deployed infrastructure, as illustrated below:
 
-<figure id="fig:system_monitoring">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/DeepTSF%20System%20Monitoring.png?raw=true" style="width:15cm" />
-</figure>
+![image](https://github.com/user-attachments/assets/7125d2c2-aab0-415b-836c-1db59cd27b68)
 
 The displayed data are continually refreshed at a one-second interval. To prevent overloading
 the backend responsible for providing this information, the live
@@ -694,7 +684,7 @@ After we start executing the command, the various stages of the pipeline start t
 ### Data loading (load_data)
 First, the load_data stage is executed which performs all validation checks on the dataset, and uploads in on mlflow as an artifact:
 
-![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/e7141f5b-2c8c-4d28-9bc5-f531b67127dd)
+![image](https://github.com/user-attachments/assets/d57e0c0f-a086-4a4d-9709-8f3dc7b5f852)
 
 ### Data pre-processing (etl)
 Then, the etl stage is executed, which performs outlier detection and imputation, as well as resampling (if needed, so not here). 
@@ -743,15 +733,15 @@ We can execute a similar ML pipeline to the aforementioned LightGBM one, with th
 We first upload the time series we wish to apply DeepTSF to. The series is checked and validated before being accepted to make sure
 that the rest of the pipeline runs smoothly. In case there was some error with the validation, DeepTSF would specify it, along with the line it occurred in. After that, the user chooses other parameters of the training such as the imputation and the train/test/val split.
 
-![image](https://github.com/user-attachments/assets/718cf7fc-d862-403d-a923-d6b3781804e0)
+![image](https://github.com/user-attachments/assets/6b1d7cdc-e74f-4dca-bd51-4fc71077d9d3)
 
 Then, the user must choose the experiment name they wish to store their pipeline run in. Also, they choose the model they wish to train along with its hyperparameters. In this example we also choose LightGBM.
 
-![image](https://github.com/user-attachments/assets/00fcc588-a264-45e7-b88a-f0c143874b4b)
+![image](https://github.com/user-attachments/assets/39d3eb00-3bcf-4e35-a8cd-e4d56a221b60)
 
 Afterwards, we choose the forecast horizon in time steps (the exact time of the forecast horizon depends on the resolution of the dataset), and then we press the "EXECUTE" button to start running the pipeline. Pressing "VISIT MLFLOW SERVER" will redirect the user to mlflow to see the results
 
-![image](https://github.com/user-attachments/assets/137c53a4-3e7d-4bd5-88af-67789cda6256)
+![image](https://github.com/user-attachments/assets/8d9f7565-e85a-4bcf-acca-481ce6723653)
 
 The resulting pipeline is similar to the one from the previous example, with the exception that hyper-parameter tuning happens instead of training
  
