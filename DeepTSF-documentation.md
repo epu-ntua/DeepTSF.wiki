@@ -6,7 +6,7 @@ experiments are logged to the MLflow tracking server and can be
 visualized by the user using the MLflow UI.
 
 <figure id="fig:Experimentation_Pipeline">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
+<img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
 </figure>
 
 ## Data loading
@@ -86,7 +86,7 @@ absolute scaled error (MASE). In the case of multiple time series, it is
 possible for all evaluation sub-series to be tested leading to an
 average value for each one of the metrics. In this case, DeepTSF stores
 the results for all time series. Additionally, it is possible to analyze
-the output of Ml and DL models using SHapley Additive exPlanations
+the output of ML and DL models using SHapley Additive exPlanations
 \[5\]. Each SHAP coefficient indicates how much the output of the model
 changes, given the current value of the corresponding feature. In
 DeepTSF’s implementation, the lags after the start of each sample are
@@ -233,12 +233,17 @@ Example files are provided for future covariates in the folder example_datasets.
 * future_covs_multiple_long.csv and future_covs_multiple_short.csv contain future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
 
 # DeepTSF main graphical user interface (UI)
-The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to the above described CLI. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
+The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to Dagster, which is described below. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
 
 ## Sign-In and homepage
 The Sign-In page optionally uses keycloak to provide the capability of logging into the dashboard, as illustrated below:
 
 ![image](https://github.com/user-attachments/assets/e931e39d-aac0-4c94-9e1b-0e409ca99521)
+
+Also, in the kubernetes environment of DeployAI project, the option to log in using Virto Commerce is provided
+
+![image](https://github.com/user-attachments/assets/eddea901-ae0c-4fad-949d-d78e076e49b5)
+
 
 After signing in, the homepage displays the main capabilities of the dashboard in head titles, as illustrated below:
 
@@ -255,7 +260,7 @@ model pre-processing, training and model evaluation steps:
 
 ![image](https://github.com/user-attachments/assets/f8aeff58-aee9-4734-9745-dfe46d9440ca)
 
-Note that the functionalities provided here are a subset of the operations allowed by the CLI. 
+Note that the functionalities provided here are a subset of the operations allowed by Dagster. 
 More specifically, only a small part of the pipeline parameters can be set
 through the UI, while the model training can be executed for purely
 autoregressive setups without the inclusion of external covariates.
@@ -312,17 +317,32 @@ open, do not strain the backend. As a result, each section includes a
 "Refresh Live Feed" button, enabling users to re-engage with the live
 monitoring if desired.
 
-# DeepTSF CLI (advanced users)
+# DeepTSF Dagster UI (advanced users)
 
-The DeepTSF CLI is a direct way of handling and triggering the workflow stages easily, automating the argument passing process and linking the execution of each script in a sequential order, passing the proper arguments from one to another. The stages of the pipeline, along with the MLflow parameters that are related to each one are presented below. Note here that this extensive documentation only refers to the CLI usage and not the DeepTSF UI whose functionalities are more limited. 
+DeepTSF Dagster UI is a direct way of handling and triggering the workflow stages easily, automating the argument passing process and linking the execution of each step in a sequential order, passing the proper arguments from one to another. Dagster acts as a workflow orchestration engine, where data processing and ML model training pipelines, are defined as jobs. Therefore, the execution of these jobs can be scheduled in fixed intervals, serving the needs of periodic training. This pipeline can be executed by running the job "deeptsf_dagster_job". Each stage of the pipeline is defined as a dagster multi-asset.
+
+![image](https://github.com/user-attachments/assets/4f3d125c-122b-4ecd-8ffa-0dd9453edc05)
+
+More specifically, the defined assets are the following:
+* start_pipeline_run: Responsible for starting the run, and initializing MLflow parameters.
+* load_raw_data_out: For loading the raw dataset to MLflow
+* etl_out: For imputation, scaling, and other preprocessing
+* training_and_hyperparameter_tuning_out: For training the model and / or hyperparameter tuning
+* evaluation_out: For evaluation of the results
+
+Each asset requires specific parameters to be set, which are provided using Launchpad config. The user needs to set
+up this (single) config before the execution of the pipeline. 
+
+![image](https://github.com/user-attachments/assets/9f8bdf15-4d8e-4a1b-b75e-1bea79d70426)
+
+The stages (assets) of the pipeline, along with the parameters that are related to each one are presented below. Note here that this extensive documentation only refers to DeepTSF Dagster UI usage and not the DeepTSF UI whose functionalities are more limited. 
 
 <figure id="fig:Experimentation_pipeline">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
+<img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
 </figure>
 
 ## Data loading
-Firstly, the dataset is loaded from local or online sources. Currently Deep-TSF supports csv files of the schema that is discussed in section File format. In this context, the connectors that enable data ingestion vary depending on the use case and the schema of the respective data source and shall be engineered by the DeepTSF user. We provide an example of this connector, which works with MongoDB (function load_data_to_csv in load_raw_data.py for each use case). After that, validation is performed to ensure that the files provided by the user respect the required schema. The files are saved on the MLflow tracking server so that they are available for the data pre-processing stage.
-
+Firstly, the dataset is loaded from s3 storage or online sources. This means that in order for Dagster to access a user's files, they first need to upload them to minio, either using the frontend (every file uploaded to the frontend is also uploaded to minio's dataset-storage bucket), or uploading them to minio's dataset-storage bucket directly. Currently Deep-TSF supports csv files of the schema that is discussed in section File format. In this context, the connectors that enable data ingestion vary depending on the use case and the schema of the respective data source and shall be engineered by the DeepTSF user. We provide an example of this connector, which works with MongoDB (function load_data_to_csv in load_raw_data.py for each use case). After that, validation is performed to ensure that the files provided by the user respect the required schema. The files are saved on the MLflow tracking server so that they are available for the data pre-processing stage.
 
 ### Parameters of the pipeline
 
