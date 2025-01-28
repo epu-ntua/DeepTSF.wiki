@@ -371,7 +371,7 @@ Firstly, the dataset is loaded from s3 storage or online sources. This means tha
 For each component of each time series, outlier detection is optionally conducted by removing values that differ more than an arbitrary number (defined by the user) of standard deviations from their monthly average, or that are zero in the case of a non-negative time series. Outliers are replaced by missing values. After this process is complete, a csv is produced showing the outliers that have been removed. Also, an interactive graph is made, showing the resulting time series, along with the outliers that were removed.
 
 <figure id="fig:removed_outliers_example">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/outliers_detection_graph.png?raw=true" style="width:15cm" />
+<img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/outliers_detection_graph.png?raw=true" style="width:15cm" />
 </figure>
 
 Subsequently, missing data may be imputed by using a multitude of imputation methods analyzed above. One of those methods (peppanen) is a weighted average of historical data and simple interpolation. This imputation method is analyzed below in more detail.
@@ -410,7 +410,7 @@ from dates which are also before cut_date_val.
 Other implemented imputation methods are the ones supported by pandas. Arguments max_thr and min_non_nan_interval are supported for these also. After imputation is finished, a csv is produced with the imputed values, as well as an interactive graph that shows the resulting series, along with its values that are the result of imputation, and its values that have been deleted due to min_non_nan_interval.
 
 <figure id="fig:impute_graph_example">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/impute_graph.png?raw=true" style="width:15cm" />
+<img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/impute_graph.png?raw=true" style="width:15cm" />
 </figure>
 
 The parameters of the pipeline associated with this method are presented below, along with all parameters of data pre-processing:
@@ -570,7 +570,7 @@ Evaluation is performed through backtesting on the testing data set. Specificall
 Then, evaluation metrics are calculated using the resulting forecasted time series. The evaluation metrics that are supported are: mean absolute error (MAE), root mean squared error (RMSE), min-max and mean normalized mean squared error (NRMSE), mean absolute percentage error (MAPE), standardized mean absolute percentage error (sMAPE), and mean absolute scaled error (MASE). In the case of multiple time series, it is possible for all evaluation sub-series to be tested leading to an average value for each one of the metrics. In this case, DeepTSF stores the results for all time series. The evaluation results of each time series is stored in mlflow, along with an interactive diagram showing the prediction of each component of the target series, along with the ground truth values.
 
 <figure id="fig:plot_final_graph">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/plot_final_graph.png" style="width:15cm" />
+<img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/plot_final_graph.png" style="width:15cm" />
 </figure>
 
 Additionally, it is possible to analyze the output of ML and DL models using SHapley Additive exPlanations. Each SHAP coefficient indicates how much the output of the model changes, given the current value of the corresponding feature. In DeepTSF's implementation, the lags after the start of each sample are considered as the features of each model. Following that, a beeswarm plot is produced. In addition, a minimal bar graph is produced showing the average of the absolute value of the SHAP coefficients for each attribute. Finally, three force plot charts are produced, showing the exact value of its SHAP coefficients for a random sample. The above mentioned artifacts are accessible through the MLflow tracking UI.
@@ -599,6 +599,7 @@ Additionally, it is possible to analyze the output of ML and DL models using SHa
 
 * ```num_samples``` (default 1), number of samples to use for evaluating/validating a probabilistic model's output
 
+<!--
 # DeepTSF workflow orchestrator (Dagster)
 Dagster acts as a workflow orchestration engine, where data processing and ML model training pipelines, are defined as jobs. Therefore, the execution of these jobs can be scheduled in fixed intervals, serving the needs of periodic training. This component interacts with the data source, extracting the data needed for the pipelines, as well as with the model registry, where the models are stored when training is completed. More specifically, the underlying workflow is wrapped within a Dagster job consisting of two ops. The first op includes the trigger mechanism, which is the same as the underlying mechanism of the CLI tool described earlier in this section, while the second op involves a post-execution step aimed at confirming that all previous MLflow runs have been properly logged in the MLflow server. The defined job can be executed with the same configuration options that CLI provides and demonstrated in section \ref{sec:3:CLI}. Configuration can be input by users through the Dagster web server's user interface. In addition, the defined job is accompanied by a schedule which enables the periodic execution of the pipeline in order to be in sync with the periodic update of the MongoDB loading the new smart meters data. Ultimately, Dagster provides a web user interface including, among others, information regarding the defined jobs and their runs, the defined schedules, the produced assets, as well as providing the ability to configure and execute these jobs. Note here that this component is still at an experimental stage and therefore has limited features.
 ### Usage example
@@ -614,7 +615,7 @@ At first, to execute the pipeline, the user should navigate as follows:
       defined job as well as its schedule.
   
   <figure id="fig:dagster_job">
-  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/dagster_execution_locate_job.png?raw=true" style="width:20cm" />
+  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/dagster_execution_locate_job.png?raw=true" style="width:20cm" />
   </figure>
   
   2.  Enable the schedule, if needed, by using the toggle button or by
@@ -625,7 +626,7 @@ At first, to execute the pipeline, the user should navigate as follows:
   4.  On the job’s page move to Launchpad tab.
 
   <figure id="fig:dagster_launch">
-  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/dagster_launchpad.png?raw=true" style="width:20cm" />
+  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/dagster_launchpad.png?raw=true" style="width:20cm" />
   </figure>
     
   5.  Pass the appropriate configuration option and select "Launch Run".
@@ -637,13 +638,13 @@ To visualize the history of runs and their logs the user needs to:
     the different runs.
     
   <figure id="fig:dagster_runs_history">
-  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/dagster_runs_history.png?raw=true" style="width:20cm" />
+  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/dagster_runs_history.png?raw=true" style="width:20cm" />
   </figure>
 
   2.  Use the "View Run" button to see the details of a specific run.
 
   <figure id="fig:dagster_logs">
-  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/docs/figures/dagster_logs.png?raw=true" style="width:20cm" />
+  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/dagster_logs.png?raw=true" style="width:20cm" />
   </figure>
 
   3.  Inspect the logs of the execution.
@@ -656,7 +657,7 @@ formatted files in the directory uc2/user_datasets so that the
 application can have direct access to them, bypassing the uploading
 procedure. Also, the full range of hyperparameters can be given to the
 model as a JSON string.
-
+-->
 # Illustrative Examples
 
 ## Using the CLI to train a LightGBM with hyperparameter tuning  
@@ -766,250 +767,6 @@ Afterwards, we choose the forecast horizon in time steps (the exact time of the 
 The resulting pipeline is similar to the one from the previous example, with the exception that hyper-parameter tuning happens instead of training
  
 ![image](https://github.com/user-attachments/assets/68d9ba3f-db86-44be-8e76-8246c419cf98)
-
-
-
-# Appendix: MLproject file example
-
-The MLproject file describes the way the ML pipeline is executed. It is
-in YAML format, and it defines the name of the MLflow project (in this
-case DeepTSF_workflow), the file to use to build the environment the
-user desires to work with (in this case conda.yaml), and the entry
-points of our project.
-
-Each entry point corresponds to a specific stage of the pipeline
-describing the respective python command alongside its parameters. In
-this case, each entry point runs the main python file for the stage it
-corresponds to, and passes the parameters to the file using the Click
-library . The file is shown below:
-
-```yaml
-name: DeepTSF_workflow
-
-conda_env: ../conda.yaml
-
-entry_points:
-
-  load_raw_data:
-    parameters:
-      series_csv: {type: str, default: None}
-      series_uri: {type: str, default: None}
-      past_covs_csv: {type: str, default: None}
-      past_covs_uri: {type: str, default: None}
-      future_covs_csv: {type: str, default: None}
-      future_covs_uri: {type: str, default: None}
-      multiple: {type: str, default: "false"}
-      resolution: {type: str, default: None}
-      from_database: {type: str, default: "false"}
-      database_name: {type: str, default: "rdn_load_data"}
-      format: {type: str, default: "long"}
-
-    command: |
-      python load_raw_data.py --series-csv {series_csv} --series-uri {series_uri} --multiple {multiple} --resolution {resolution} --from-database {from_database} --database-name {database_name} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --format {format}
-
-
-  etl:
-    parameters:
-      series_csv: {type: str, default: None}
-      series_uri: {type: str, default: None}
-      resolution: {type: str, default: None}
-      year_range: {type: str, default: None}
-      time_covs: {type: str, default: "false"}
-      country: {type: str, default: "PT"}
-      std_dev: {type: str, default: 4.5}
-      max_thr: {type: str, default: -1}
-      a: {type: str, default: 0.3}
-      wncutoff: {type: str, default: 0.000694}
-      ycutoff: {type: str, default: 3}
-      ydcutoff: {type: str, default: 30}
-      multiple: {type: str, default: "false"}
-      imputation_method: {type: str, default : "linear"}
-      order: {type: str, default : "1"}
-      rmv_outliers: {type: str, default: "true"}
-      convert_to_local_tz: {type: str, default: "true"}
-      ts_used_id: {type: str, default: None}
-      infered_resolution_series: {type: str, default: "15"}
-      min_non_nan_interval: {type: str, default: "24"}
-      cut_date_val: {type: str, default: None}
-      infered_resolution_past: {type: str, default: "15"} 
-      past_covs_csv: {type: str, default: None} 
-      past_covs_uri: {type: str, default: None}
-      infered_resolution_future: {type: str, default: "15"} 
-      future_covs_csv: {type: str, default: None} 
-      future_covs_uri: {type: str, default: None}
-      resampling_agg_method: {type: str, default: "averaging"}
-      format: {type: str, default: "long"}
-    command: |
-      python etl.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --multiple {multiple} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --convert-to-local-tz {convert_to_local_tz} --ts-used-id {ts_used_id} --infered-resolution-series {infered_resolution_series} --min-non-nan-interval {min_non_nan_interval} --cut-date-val {cut_date_val} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --infered-resolution-past {infered_resolution_past}  --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --infered-resolution-future {infered_resolution_future} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --resampling-agg-method {resampling_agg_method} --format {format}
-
-  train:
-    parameters:
-      series_csv: {type: str, default: None}
-      series_uri: {type: str, default: None}
-      future_covs_csv: {type: str, default: None}
-      future_covs_uri: {type: str, default: None}
-      past_covs_csv: {type: str, default: None}
-      past_covs_uri: {type: str, default: None}
-      cut_date_val: {type: str, default: None}
-      cut_date_test: {type: str, default: None}
-      test_end_date: {type: str, default: None}
-      darts_model: {type: str, default: None}
-      device: {type: str, default: gpu}
-      hyperparams_entrypoint: {type: str, default: None}
-      scale: {type: str, default: "true"}
-      scale_covs: {type: str, default: "true"}
-      multiple: {type: str, default: "false"}
-      training_dict: {type: str, default: None}
-      num_workers: {type: str, default: 4}
-      resolution: {type: str, default: None}
-      pv_ensemble: {type: str, default: "false"}
-      format: {type: str, default: "long"}
-
-    command: |
-      python ../training.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --training-dict {training_dict} --cut-date-val {cut_date_val} --num-workers {num_workers} --resolution {resolution} --pv-ensemble {pv_ensemble} --format {format}
-
-  eval:
-    parameters:
-      mode: {type: str, default: remote}
-      series_uri: {type: str, default: None}
-      future_covs_uri: {type: str, default: None}
-      past_covs_uri: {type: str, default: None}
-      scaler_uri: {type: str, default: None}
-      cut_date_test: {type: str, default: None}
-      test_end_date: {type: str, default: None}
-      model_uri: {type: str, default: None}
-      model_type: {type: str, default: pl}
-      forecast_horizon: {type: str, default: None}
-      stride: {type: str, default: None}
-      retrain: {type: str, default: "false"}
-      shap_input_length: {type: str, default: None}
-      shap_output_length: {type: str, default: None}
-      size: {type: str, default: 10}
-      analyze_with_shap: {type: str, default: "false"}
-      multiple: {type: str, default: "false"}
-      eval_series: {type: str, default: None}
-      cut_date_val: {type: str, default: None}
-      resolution: {type: str, default: None}
-      eval_method: {type: str, default: "ts_ID"}
-      evaluate_all_ts: {type: str, default: "false"}
-      m_mase: {type: str, default: "1"}
-      num_samples: {type: str, default: "1"}
-      pv_ensemble: {type: str, default: "false"}
-      format: {type: str, default: "long"}
-
-    command: |
-      python ../evaluate_forecasts.py --mode {mode} --series-uri {series_uri} --future-covs-uri {future_covs_uri} --model-type {model_type} --past-covs-uri {past_covs_uri} --scaler-uri {scaler_uri} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --model-uri {model_uri} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --shap-input-length {shap_input_length} --shap-output-length {shap_output_length} --size {size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --cut-date-val {cut_date_val} --resolution {resolution} --eval-method {eval_method} --evaluate-all-ts {evaluate_all_ts} --m-mase {m_mase} --num-samples {num_samples} --pv-ensemble {pv_ensemble} --format {format}
-
-
-  optuna_search:
-    parameters:
-      series_csv: {type: str, default: None}
-      series_uri: {type: str, default: None}
-      future_covs_csv: {type: str, default: None}
-      future_covs_uri: {type: str, default: None}
-      past_covs_csv: {type: str, default: None}
-      past_covs_uri: {type: str, default: None}
-      resolution: {type: str, default: None}
-      year_range: {type: str, default: None}
-      darts_model: {type: str, default: None}
-      hyperparams_entrypoint: {type: str, default: None}
-      cut_date_val: {type: str, default: None}
-      cut_date_test: {type: str, default: None}
-      test_end_date: {type: str, default: None}
-      device: {type: str, default: gpu}
-      forecast_horizon: {type: str, default: None}
-      stride: {type: str, default: None}
-      retrain: {type: str, default: false}
-      scale: {type: str, default: "true"}
-      scale_covs: {type: str, default: "true"}
-      multiple: {type: str, default: "false"}
-      eval_series: {type: str, default: None}
-      n_trials: {type: str, default: 100}
-      num_workers: {type: str, default: 4}
-      eval_method: {type: str, default: "ts_ID"}
-      loss_function: {type: str, default: "mape"}
-      evaluate_all_ts: {type: str, default: "false"}
-      grid_search: {type: str, default: "false"}
-      num_samples: {type: str, default: "1"}
-      pv_ensemble: {type: str, default: "false"}
-      format: {type: str, default: "long"}
-
-    command: |
-      python ../optuna_search.py --series-csv {series_csv} --series-uri {series_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --past-covs-csv {past_covs_csv}  --past-covs-uri {past_covs_uri} --resolution {resolution} --year-range {year_range} --darts-model {darts_model} --hyperparams-entrypoint {hyperparams_entrypoint} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --device {device} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --scale {scale} --scale-covs {scale_covs} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --num-workers {num_workers} --eval-method {eval_method} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --grid-search {grid_search} --num-samples {num_samples} --pv-ensemble {pv_ensemble} --format {format}
-
-  exp_pipeline:
-    parameters:
-      series_csv: {type: str, default: None}
-      series_uri: {type: str, default: None}
-      past_covs_csv: {type: str, default: None}
-      past_covs_uri: {type: str, default: None}
-      future_covs_csv: {type: str, default: None}
-      future_covs_uri: {type: str, default: None}
-      resolution: {type: str, default: None}
-      year_range: {type: str, default: None}
-      time_covs: {type: str, default: "false"}
-      hyperparams_entrypoint: {type: str, default: None}
-      cut_date_val: {type: str, default: None}
-      cut_date_test: {type: str, default: None}
-      test_end_date: {type: str, default: None}
-      darts_model: {type: str, default: None}
-      device: {type: str, default: gpu}
-      forecast_horizon: {type: str, default: None}
-      stride: {type: str, default: None}
-      retrain: {type: str, default: false}
-      ignore_previous_runs: {type: str, default: "true"}
-      scale: {type: str, default: "true"}
-      scale_covs: {type: str, default: "true"}
-      country: {type: str, default: "PT"}
-      std_dev: {type: str, default: 4.5}
-      max_thr: {type: str, default: -1}
-      a: {type: str, default: 0.3}
-      wncutoff: {type: str, default: 0.000694}
-      ycutoff: {type: str, default: 3}
-      ydcutoff: {type: str, default: 30}
-      shap_data_size: {type: str, default: 100}
-      analyze_with_shap: {type: str, default: false}
-      multiple: {type: str, default: "false"}
-      eval_series: {type: str, default: None}
-      n_trials: {type: str, default: 100}
-      opt_test: {type: str, default: "false"}
-      from_database: {type: str, default: "false"}
-      database_name: {type: str, default: "rdn_load_data"}
-      num_workers: {type: str, default: 4}
-      eval_method: {type: str, default: "ts_ID"}
-      imputation_method: {type: str, default : "linear"}
-      order: {type: str, default : "1"}
-      rmv_outliers: {type: str, default: "true"}
-      loss_function: {type: str, default: "mape"}
-      evaluate_all_ts: {type: str, default: "false"}
-      convert_to_local_tz: {type: str, default: "true"}
-      grid_search: {type: str, default: "false"}
-      shap_input_length: {type: str, default: None}
-      ts_used_id: {type: str, default: None}
-      m_mase: {type: str, default: "1"}
-      min_non_nan_interval: {type: str, default: "24"}
-      num_samples: {type: str, default: "1"}
-      resampling_agg_method: {type: str, default: "averaging"}
-      pv_ensemble: {type: str, default: "false"}
-      format: {type: str, default: "long"}
-
-    command: |
-      python ../experimentation_pipeline.py --series-csv {series_csv} --series-uri {series_uri} --resolution {resolution} --year-range {year_range} --time-covs {time_covs} --cut-date-val {cut_date_val} --cut-date-test {cut_date_test} --test-end-date {test_end_date} --darts-model {darts_model} --device {device} --hyperparams-entrypoint {hyperparams_entrypoint} --forecast-horizon {forecast_horizon} --stride {stride} --retrain {retrain} --ignore-previous-runs {ignore_previous_runs} --scale {scale} --scale-covs {scale_covs} --country {country} --std-dev {std_dev} --max-thr {max_thr} --a {a} --wncutoff {wncutoff} --ycutoff {ycutoff} --ydcutoff {ydcutoff} --shap-data-size {shap_data_size} --analyze-with-shap {analyze_with_shap} --multiple {multiple} --eval-series {eval_series} --n-trials {n_trials} --opt-test {opt_test} --from-database {from_database} --database-name {database_name} --num-workers {num_workers} --eval-method {eval_method} --imputation-method {imputation_method} --order {order} --rmv-outliers {rmv_outliers} --loss-function {loss_function} --evaluate-all-ts {evaluate_all_ts} --convert-to-local-tz {convert_to_local_tz} --grid-search {grid_search} --shap-input-length {shap_input_length} --ts-used-id {ts_used_id} --m-mase {m_mase} --min-non-nan-interval {min_non_nan_interval} --past-covs-csv {past_covs_csv} --past-covs-uri {past_covs_uri} --future-covs-csv {future_covs_csv} --future-covs-uri {future_covs_uri} --num-samples {num_samples} --resampling-agg-method {resampling_agg_method} --pv-ensemble {pv_ensemble} --format {format}
-
-
-  inference:
-    parameters:
-      pyfunc_model_folder: {type: str, default: s3://mlflow-bucket/2/33d85746285c42a7b3ef403eb2f5c95f/artifacts/pyfunc_model}
-      forecast_horizon:  {type: str, default: None}
-      series_uri: {type: str, default: None}
-      past_covariates_uri: {type: str, default: None}
-      future_covariates_uri: {type: str, default: None}
-      roll_size: {type: str, default: 96}
-      batch_size:  {type: str, default: 1}
-
-    command: |
-      python ../inference.py --pyfunc-model-folder {pyfunc_model_folder} --forecast-horizon {forecast_horizon} --series-uri {series_uri} --past-covariates-uri {past_covariates_uri} --future-covariates-uri {future_covariates_uri} --roll-size {roll_size} --batch-size {batch_size}
-```
 
 ## References
 [1]: Pelekis, S., Karakolis, E., Pountridis, T., Kormpakis, G., Lampropoulos, G., Mouzakits, S., & Askounis, D. (2023). DeepTSF: Codeless machine learning operations for time series forecasting. ArXiv https://arxiv.org/abs/2308.00709  <br>
