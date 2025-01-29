@@ -599,106 +599,117 @@ Additionally, it is possible to analyze the output of ML and DL models using SHa
 
 * ```num_samples``` (default 1), number of samples to use for evaluating/validating a probabilistic model's output
 
-<!--
-# DeepTSF workflow orchestrator (Dagster)
-Dagster acts as a workflow orchestration engine, where data processing and ML model training pipelines, are defined as jobs. Therefore, the execution of these jobs can be scheduled in fixed intervals, serving the needs of periodic training. This component interacts with the data source, extracting the data needed for the pipelines, as well as with the model registry, where the models are stored when training is completed. More specifically, the underlying workflow is wrapped within a Dagster job consisting of two ops. The first op includes the trigger mechanism, which is the same as the underlying mechanism of the CLI tool described earlier in this section, while the second op involves a post-execution step aimed at confirming that all previous MLflow runs have been properly logged in the MLflow server. The defined job can be executed with the same configuration options that CLI provides and demonstrated in section \ref{sec:3:CLI}. Configuration can be input by users through the Dagster web server's user interface. In addition, the defined job is accompanied by a schedule which enables the periodic execution of the pipeline in order to be in sync with the periodic update of the MongoDB loading the new smart meters data. Ultimately, Dagster provides a web user interface including, among others, information regarding the defined jobs and their runs, the defined schedules, the produced assets, as well as providing the ability to configure and execute these jobs. Note here that this component is still at an experimental stage and therefore has limited features.
-### Usage example
-In this section, an illustrative example of the usage of the workflow
-orchestrator (Dagster) within DeepTSF is provided. The demonstrated
-scenario is similar to the previous section with respect to workflow
-configuration options and therefore the latter are omitted.
-Instead, the steps that data scientists should follow to run the
-pipeline or set up scheduled executions using Dagster will be outlined.
-At first, to execute the pipeline, the user should navigate as follows:
-
-  1.  By selecting "Overview" and "Jobs" tabs the user is able to see the
-      defined job as well as its schedule.
-  
-  <figure id="fig:dagster_job">
-  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/dagster_execution_locate_job.png?raw=true" style="width:20cm" />
-  </figure>
-  
-  2.  Enable the schedule, if needed, by using the toggle button or by
-      visiting "Schedule" tab.
-  
-  3.  Select the job from the list.
-  
-  4.  On the job’s page move to Launchpad tab.
-
-  <figure id="fig:dagster_launch">
-  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/dagster_launchpad.png?raw=true" style="width:20cm" />
-  </figure>
-    
-  5.  Pass the appropriate configuration option and select "Launch Run".
-
-<br/><br/>
-To visualize the history of runs and their logs the user needs to:
-
-  1.  Visit "Runs" tab, accessible from the UI’s navigation bar, where users can preview
-    the different runs.
-    
-  <figure id="fig:dagster_runs_history">
-  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/dagster_runs_history.png?raw=true" style="width:20cm" />
-  </figure>
-
-  2.  Use the "View Run" button to see the details of a specific run.
-
-  <figure id="fig:dagster_logs">
-  <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/dagster_logs.png?raw=true" style="width:20cm" />
-  </figure>
-
-  3.  Inspect the logs of the execution.
-
-Note here that the Dagster UI, allows the user to trigger experiments
-with more advanced options compared to the DeepTSF UI, providing access
-to most of the functionalities of the CLI. Currently, to feed their
-datasets of preference, users are prompted to add their properly
-formatted files in the directory uc2/user_datasets so that the
-application can have direct access to them, bypassing the uploading
-procedure. Also, the full range of hyperparameters can be given to the
-model as a JSON string.
--->
 # Illustrative Examples
 
-## Using the CLI to train a LightGBM with hyperparameter tuning  
-First we follow the installation instructions of the README file. In this 
-example we will execute a command inside the docker installation of DeepTSF. The instructions
-for a bare metal installation are similar and can be found in the README file. 
+## Using the Dagster UI to train a LightGBM model with hyperparameter tuning
 
-In a new terminal window, you can copy the timeseries file you desire to run into the container, and then run the following to gain access to the container's file system:
-```
-docker cp <path_to_file> DeepTSF-backend:/app
-```
-```
-docker exec -it DeepTSF-backend bash
-```
+In this section, an illustrative example of the usage of the workflow
+orchestrator (Dagster) within DeepTSF is provided. Dagster provides a web user interface including, among others, information regarding the defined jobs and their runs, the defined schedules, the produced assets, as well as providing the ability to configure and execute these jobs.
+The steps that data scientists should follow to run the pipeline or set up scheduled executions using Dagster will be outlined. 
+At first, to execute the pipeline, the user should navigate as follows:
 
-Now you are running bash in the main DeepTSF container! Choose the directory which best corresponds to your problem, and switch to that:
+  1.  By selecting "Jobs" tabs the user is able to see the
+      defined job as well as its schedule.
+  
+![image](https://github.com/user-attachments/assets/413b7fad-706b-4326-893b-ee5c6a0b699a)  
+    
+  2.  Select the job from the list.
+  
+  3.  On the job’s page choose "Open Launchpad" from the dropdown menu.
 
-* ```uc2``` for general problems. The app will execute a national load forecasting use case if from_database is set to true. So preferrably set from_database=False unless you create your own database connection.
-* ```uc6``` and ```uc7``` are related to other use cases and are still under development.
+![image](https://github.com/user-attachments/assets/1b0626f5-d2a7-4098-87b5-d89af2944e3b)  
+  
+  4.  There you can pass the appropriate configuration option and select "Launch Run".
 
-So run the following to set up your working environment: ```cd uc2```
+![image](https://github.com/user-attachments/assets/1e318e8e-44c8-4699-9d67-e03e38bf9833)
 
-```conda activate DeepTSF_env```
-
-```export MLFLOW_TRACKING_URI=<tracking_uri>```
-
-Then, you can execute any experiment you want. The command we are going to execute is as follows:
-
-```mlflow run --experiment-name example --entry-point exp_pipeline . -P series_csv=user_datasets/Italy.csv -P convert_to_local_tz=false -P from_database=false -P multiple=false -P imputation_method=peppanen -P resolution=1h -P rmv_outliers=true -P country=IT -P year_range=2015-2022 -P cut_date_val=20200101 -P cut_date_test=20210101 -P test_end_date=20211231 -P scale=true -P darts_model=LightGBM -P hyperparams_entrypoint=LightGBM_example -P loss_function=mape -P opt_test=true -P grid_search=true -P n_trials=100 -P device=gpu -P ignore_previous_runs=t -P forecast_horizon=24 -P m_mase=24 -P analyze_with_shap=False --env-manager=local```
-
-This command trains a LightGBM on the Italy.csv dataset. It also performs hyperparameter tuning on the model, using the grid specified on the endpoint LightGBM_example. This grid is shown below:
-```
-  LightGBM_example:
-    lags: ["list", 1, 2, 4, 8, 16, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240]
-    random_state: 0 
+The config file we are going to pass is as follows:
 
 ```
+resources:
+  config:
+    config:
+      a: 0.3
+      analyze_with_shap: false
+      convert_to_local_tz: true
+      country: IT
+      cut_date_test: "20210101"
+      cut_date_val: "20200101"
+      darts_model: LightGBM
+      database_name: rdn_load_data
+      device: gpu
+      eval_method: ts_ID
+      eval_series: eval_series
+      evaluate_all_ts: true
+      experiment_name: dagster_test
+      forecast_horizon: 24
+      format: long
+      from_database: false
+      future_covs_csv: None
+      future_covs_uri: None
+      grid_search: true
+      hyperparams_entrypoint:
+        lags: ["list", 1, 2, 4, 8, 16, 24, 48, 72, 96, 120, 144, 168, 192, 216, 240]
+        random_state: 0 
+      trial_name: Default
+      ignore_previous_runs: true
+      imputation_method: linear
+      loss_function: mape
+      m_mase: 1
+      max_thr: -1
+      min_non_nan_interval: 24
+      multiple: false
+      n_trials: 100
+      num_samples: 1
+      num_workers: 4
+      opt_test: true
+      order: 1
+      parent_run_name: dagster_test
+      past_covs_csv: None
+      past_covs_uri: None
+      pv_ensemble: false
+      resampling_agg_method: averaging
+      resolution: 1h
+      retrain: false
+      rmv_outliers: true
+      scale: true
+      scale_covs: true
+      series_csv: dataset-storage/Italy.csv
+      series_uri: None
+      shap_data_size: 2
+      shap_input_length: -1
+      std_dev: 4.5
+      stride: -1
+      test_end_date: None
+      time_covs: false
+      ts_used_id: None
+      wncutoff: 0.000694
+      ycutoff: 3
+      ydcutoff: 30
+      year_range: None
+```
+
+This command trains a LightGBM on the Italy.csv dataset. It also performs hyperparameter tuning on the model, using the grid specified on hyperparams_entrypoint.
 
 We chose to perform an exhaustive search (grid_search=true), as the possible combinations that we are going to test are very few (15). The rest of the parameters of the command are explained above.  
 
-After we start executing the command, the various stages of the pipeline start to be executed. These stages are all logged on mlflow, as illustrated in the image bellow:
+After launching the run, we are redirected to the "Runs" tab, where we can see our current run being executed. Information about
+the current stage of the pipeline being executed, the time it took for each stage to run, as well as the output of each stage
+is included.
+
+![image](https://github.com/user-attachments/assets/5ab281f7-5d3e-4125-8e1d-773dce504b4c)
+
+Selecting any stage of the pipeline that has been already executed, or that is currently being executed, allows the user to 
+look at its logs, as well as any possible errors that might occur.
+
+![image](https://github.com/user-attachments/assets/48b839b7-5ae9-4469-908d-803db4e0c62b)
+
+The user can also visualize the history of all runs and their logs. The can do that by 
+visiting the "Runs" tab, accessible from the UI’s navigation bar, where they can preview the different runs.
+    
+![image](https://github.com/user-attachments/assets/4ace46cf-80ab-4bd2-8b51-4719aa82d6ed)
+
+After we start executing the pipeline, the various stages of the pipeline start to be executed. These stages are all logged on mlflow, as illustrated in the image bellow:
 
 ![image](https://github.com/epu-ntua/DeepTSF/assets/75016524/9d47d388-51f2-46c3-b594-4c1266793519)
 
