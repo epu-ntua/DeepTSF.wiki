@@ -341,30 +341,39 @@ The stages (assets) of the pipeline, along with the parameters that are related 
 <img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
 </figure>
 
+## Starting the pipeline
+Firstly, the pipeline is started. This first stage creates the parent run, and checks that all compulsory variables are present.
+
+### Parameters of the pipeline
+* ```experiment_name``` (type: str, default: Default) The name of the MLflow experiment this run will belong to
+
+* ```parent_run_name``` (type: str, default: None) The name of the parent run in MLflow.
+If left None, the name will be set to <model_name>_pipeline.
+
 ## Data loading
 Firstly, the dataset is loaded from s3 storage or online sources. This means that in order for Dagster to access a user's files, they first need to upload them to minio, either using the frontend (every file uploaded to the frontend is also uploaded to minio's dataset-storage bucket), or uploading them to minio's dataset-storage bucket directly. Currently Deep-TSF supports csv files of the schema that is discussed in section File format. In this context, the connectors that enable data ingestion vary depending on the use case and the schema of the respective data source and shall be engineered by the DeepTSF user. We provide an example of this connector, which works with MongoDB (function load_data_to_csv in load_raw_data.py for each use case). After that, validation is performed to ensure that the files provided by the user respect the required schema. The files are saved on the MLflow tracking server so that they are available for the data pre-processing stage.
 
 ### Parameters of the pipeline
 
-* ```from_database``` (default false), whether to read the dataset from the database (mongodb in our case), or from other sources. If this is true, it overrides all other options (series_csv, series_uri)
+* ```from_database``` (type: bool, default: false), whether to read the dataset from the database (mongodb in our case), or from other sources. If this is true, it overrides all other options (series_csv, series_uri)
 
-* ```database_name``` (rdn_load_data), which database file to read
+* ```database_name``` (type: str, default: rdn_load_data), which database file to read
 
-* ```series_uri``` (default None), the uri of the online time series file to use. If series_uri is not None, and from_database is false, then this is the time series DeepTSF will use.
+* ```series_uri``` (type: str, default: series_uri), the uri of the online time series file to use. If series_uri is not None, and from_database is false, then this is the time series DeepTSF will use.
 
-* ```series_csv``` (mandatory if series_uri is None and from_database is false), the path to the local time series file to use. If series_uri has a non-default value, or if from_database is true, then series_csv has no effect.
+* ```series_csv``` (type: str, default: series_csv, mandatory if series_uri is None and from_database is false), the path to the s3 time series file to use. Must start with the name of the bucket that the time series was uploaded to. So, it should start with dataset-storage/ if using time series uploaded from the frontend. If series_uri has a non-default value, or if from_database is true, then series_csv has no effect.
 
-* ```past_covs_csv``` (default None), the path to the local time series file to use as past covariates. If past_covs_uri is not None, then this has no effect.
+* ```past_covs_csv``` (type: str, default: None), the path to the s3 time series file to use as past covariates. Must start with the name of the bucket that the time series was uploaded to. If past_covs_uri is not None, then this has no effect.
 
-* ```past_covs_uri``` (default None), the uri of the online time series file to use as past covariates. If past_covs_uri is not None, then this is the file DeepTSF will use as past covariates.
+* ```past_covs_uri``` (type: str, default: None), the uri of the online time series file to use as past covariates. If past_covs_uri is not None, then this is the file DeepTSF will use as past covariates.
 
-* ```future_covs_csv``` (default None), the path to the local time series file to use as future covariates. If future_covs_uri is not None, then this has no effect.
+* ```future_covs_csv``` (type: str, default: None), the path to the s3 time series file to use as future covariates. Must start with the name of the bucket that the time series was uploaded to. If future_covs_uri is not None, then this has no effect.
 
-* ```future_covs_uri``` (default None), the uri of the online time series file to use as future covariates. If future_covs_uri is not None, then this is the file DeepTSF will use as future covariates.
+* ```future_covs_uri``` (type: str, default: None), the uri of the online time series file to use as future covariates. If future_covs_uri is not None, then this is the file DeepTSF will use as future covariates.
 
-* ```multiple``` (default false), whether the file used to extract the main series uses multiple file format. If true, the user could use multiple and / or multivariate series. This applies to the main time series. Covariates can be multivariate, but the number of time series must be the same as the main time series. The only exception to this is if we have multiple time series and a single past or future covariate. In this case, we consider this series to be the covariate to all the main time series.
+* ```multiple``` (type: bool, default: false), whether the file used to extract the main series uses multiple file format. If true, the user could use multiple and / or multivariate series. This applies to the main time series. Covariates can be multivariate, but the number of time series must be the same as the main time series. They must follow the multiple time series file format.
 
-* ```format``` (default long), which file format to use. Only for multiple time series. 
+* ```format``` (type: str, default: long), which file format to use. Only for multiple time series. 
 
 ## Data pre-processing
 
@@ -416,11 +425,11 @@ Other implemented imputation methods are the ones supported by pandas. Arguments
 The parameters of the pipeline associated with this method are presented below, along with all parameters of data pre-processing:
 
 ### Parameters of the pipeline
-* ```resolution``` (mandatory), the resolution that all datasets will use. If this is not the resolution of a time series, then it is resampled to use that resolution. The resolution is inferred from load_raw_data. All preprocessing is done using the inferred resolution and then afterwards resampling is performed. The resolution format that is understood is (optionally) a number(x) followed by the string showing the time unit (seconds, minutes, hours and days). This means that the resolution parameter should be xs, xmin, xh, or xd. Maximum supported resolution is 1 second. 
+* ```resolution``` (type: str, default: None), the resolution that all datasets will use. If this is not the resolution of a time series, then it is resampled to use that resolution. The resolution is inferred from load_raw_data. All preprocessing is done using the inferred resolution and then afterwards resampling is performed. The resolution format that is understood is (optionally) a number (x) followed by the string showing the time unit (seconds, minutes, hours and days). This means that the resolution parameter should be xs, xmin, xh, or xd. Maximum supported resolution is 1 second. 
 
-* ```year_range``` (default None), the years to use from the datasets (inclusive). All values outside of those dates will be dropped. If none, this has no effect on the series.
+* ```year_range``` (type: str, default: None), the years to use from the datasets (inclusive). All values outside of those dates will be dropped. If none, this has no effect on the series.
 
-* ```time_covs``` (default false), whether to add time covariates to the time series. If true, then the following time covariates will be added as future covariates:
+* ```time_covs``` (type: bool, default: false), whether to add time covariates to the time series. If true, then the following time covariates will be added as future covariates:
     * The month
     * The day of the year
     * The hour
@@ -428,32 +437,32 @@ The parameters of the pipeline associated with this method are presented below, 
     * The week of the year
     * Whether its a holiday or not
 
-* ```convert_to_local_tz``` (default true), whether to convert to local time. If we have a multiple time series file, ID column is considered as the country to transform each time series' time to. If this is not a country code, then country argument is used.
+* ```convert_to_local_tz``` (type: bool, default: true), whether to convert to local time. If we have a multiple time series file, ID column is considered as the country to transform each time series' time to. If this is not a country code, then country argument is used.
 
-* ```min_non_nan_interval``` (default 24), If after imputation there exist continuous intervals of non nan values that are smaller than min_non_nan_interval time steps, these intervals are all replaced by nan values
+* ```min_non_nan_interval``` (type: int, default: 24), If after imputation there exist continuous intervals of non nan values that are smaller than min_non_nan_interval time steps, these intervals are all replaced by nan values
 
-* ```country``` (default PT), the country code this dataset belongs to. Used to obtain holidays in case of single time series, or if id is not a valid country in case of multiple time series. Holidays are used in the imputation method, and to produce time covariates.
+* ```country``` (type: str, default: PT), the country code this dataset belongs to. Used to obtain holidays in case of single time series, or if id is not a valid country in case of multiple time series. Holidays are used in the imputation method, and to produce time covariates.
 
-* ```std_dev``` (default 4.5), argument of the outlier detection method. It is the number to be multiplied with the standard deviation of each 1 month period of the dataframe. The result is then used as a cut-off value.
+* ```std_dev``` (type: float, default: 4.5), argument of the outlier detection method. It is the number to be multiplied with the standard deviation of each 1 month period of the dataframe. The result is then used as a cut-off value.
 
-* ```max_thr``` (default -1), argument of the imputation method. If there is a consecutive subseries of NaNs longer than max_thr, then it is not imputed and returned with NaN values. If it is -1, every value will be imputed regardless of how long the consecutive subseries of NaNs it belongs to is.
+* ```max_thr``` (type: int, default: -1), argument of the imputation method. If there is a consecutive subseries of NaNs longer than max_thr, then it is not imputed and returned with NaN values. If it is -1, every value will be imputed regardless of how long the consecutive subseries of NaNs it belongs to is.
 
-* ```a``` (default 0.3), argument of the imputation method.
+* ```a``` (type: float, default: 0.3), argument of the imputation method.
 It is the weight that shows how quickly simple interpolation's weight decreases as the distance to the nearest non NaN value increases. For more information see the section about our imputation method above.
 
-* ```wncutoff``` (default 0.000694), argument of the imputation method. Historical data will only take into account dates that have at most wncutoff distance from the current null value's WN (Week Number). 
+* ```wncutoff``` (type: float, default: 0.000694), argument of the imputation method. Historical data will only take into account dates that have at most wncutoff distance from the current null value's WN (Week Number). 
 
-* ```ycutoff``` (default 3), argument of the imputation method. Historical data will only take into account dates that have at most ycutoff distance from the current null value's year.
+* ```ycutoff``` (type: int, default: 3), argument of the imputation method. Historical data will only take into account dates that have at most ycutoff distance from the current null value's year.
 
-* ```ydcutoff``` (default 30), argument of the imputation method. Historical data will only take into account dates that have at most ydcutoff distance from the current null value's yearday.
+* ```ydcutoff``` (type: int, default 30), argument of the imputation method. Historical data will only take into account dates that have at most ydcutoff distance from the current null value's yearday.
 
-* ```imputation_method``` (default "linear"), selects the imputation method to use. Available choices are 'linear', 'time', 'pad', 'nearest', 'polynomial', 'spline', 'peppanen', 'krogh', 'piecewise_polynomial', 'pchip', 'akima', 'cubicspline', and 'none'.
+* ```imputation_method``` (type: str, default: "linear"), selects the imputation method to use. Available choices are 'linear', 'time', 'pad', 'nearest', 'polynomial', 'spline', 'peppanen', 'krogh', 'piecewise_polynomial', 'pchip', 'akima', 'cubicspline', and 'none'.
 
-* ```order (default "1")```, sets the order of the method. This is applicable only to polynomial and spline imputation methods.
+* ```order (type: int, default: 1)```, sets the order of the method. This is applicable only to polynomial and spline imputation methods.
 
-* ```rmv_outliers``` (default true), whether to remove outliers or not
+* ```rmv_outliers``` (type: bool, default: true), whether to remove outliers or not
 
-* ```resampling_agg_method```(default averaging), Method to use for resampling. Choice between averaging, summation and downsampling
+* ```resampling_agg_method```(type: str, default: averaging), Method to use for resampling. Choice between averaging, summation and downsampling
 
 ## Training and validation
 
@@ -463,9 +472,8 @@ After the pre-processing stage, the data is scaled using min-max scaling, and is
 
 ### Providing the model's hyperparameters to DeepTSF
 
-The user can provide hyperparameters for the model they want to train using the YAML files config.yml if hyperparameter optimization is not performed, and config_opt.yml otherwise. More specifically, the entrypoint DeepTSF will try to find is set as a parameter of the pipeline (hyperparams_entrypoint), and that needs to also exist in the corresponding file. 
-
-In config.yml's case, the entry point will look like this:
+The user can provide hyperparameters for the model they want to train using the config parameter "hyperparams_entrypoint". The parameters of the model must be provided in a json
+format as shown below:
     
     hyperparams_entrypoint:
         parameter1: value1
@@ -474,7 +482,7 @@ In config.yml's case, the entry point will look like this:
 
 Where parameter and value are each model's hyperparameter, and its desired value respectively. All model parameters not specified by the user take their default values according to Darts argument specifications.
 
-In config_opt.yml's case, the parameters of the model that the user doesn't want to test can be given as in config.yml. The parameters that have to be tested must have their values in a list format as follows:
+In case the user wishes to perform hypeparameter tuning, the parameters that have to be tested must have their values in a list format as follows:
 * Format ["range", start, end, step]: a list of hyperparameter values is considered ranging from value "start" till "end" with the step being defined by the last value of the list. 
 * Format ["list", value\_1, ..., value\_n]: All the listed parameters (\{value\_1, ..., value\_n\}) are considered in the grid. 
 
@@ -490,7 +498,7 @@ A more specific example of this case is the following:
 <figure id="fig:hyperparams">
 <div class="sourceCode" id="cb1" data-fontsize="\footnotesize"
 data-linenos="False" data-frame="lines" data-framesep="2mm"><pre
-class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">NBEATS_example</span><span class="kw">:</span></span>
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hyperparams_entrypoint</span><span class="kw">:</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">input_chunk_length</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">&quot;range&quot;</span><span class="kw">,</span><span class="at"> </span><span class="dv">48</span><span class="kw">,</span><span class="at"> </span><span class="dv">240</span><span class="kw">,</span><span class="at"> </span><span class="dv">24</span><span class="kw">]</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">output_chunk_length</span><span class="kw">:</span><span class="at"> </span><span class="dv">24</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">num_stacks</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">&quot;range&quot;</span><span class="kw">,</span><span class="at"> </span><span class="dv">1</span><span class="kw">,</span><span class="at"> </span><span class="dv">10</span><span class="kw">,</span><span class="at"> </span><span class="dv">1</span><span class="kw">]</span></span>
