@@ -5,9 +5,8 @@ as illustrated below. The executed
 experiments are logged to the MLflow tracking server and can be
 visualized by the user using the MLflow UI.
 
-<figure id="fig:Experimentation_Pipeline">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
-</figure>
+![Experimentation_Pipeline drawio](https://github.com/user-attachments/assets/b6da3de0-1e67-4ac1-b16b-837d12b189c9)
+
 
 ## Data loading
 
@@ -337,9 +336,7 @@ up this (single) config before the execution of the pipeline.
 
 The stages (assets) of the pipeline, along with the parameters that are related to each one are presented below. Note here that this extensive documentation only refers to DeepTSF Dagster UI usage and not the DeepTSF UI whose functionalities are more limited. 
 
-<figure id="fig:Experimentation_pipeline">
-<img src="https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/figures/Experimentation_Pipeline.png?raw=true" style="width:15cm" />
-</figure>
+![Experimentation_Pipeline drawio](https://github.com/user-attachments/assets/0c3cfb73-c9b3-4ffa-a71c-01fde478e999)
 
 ## Starting the pipeline
 Firstly, the pipeline is started. This first stage creates the parent run, and checks that all compulsory variables are present.
