@@ -454,7 +454,7 @@ It is the weight that shows how quickly simple interpolation's weight decreases 
 
 * ```ycutoff``` (type: int, default: 3), argument of the imputation method. Historical data will only take into account dates that have at most ycutoff distance from the current null value's year.
 
-* ```ydcutoff``` (type: int, default 30), argument of the imputation method. Historical data will only take into account dates that have at most ydcutoff distance from the current null value's yearday.
+* ```ydcutoff``` (type: int, default: 30), argument of the imputation method. Historical data will only take into account dates that have at most ydcutoff distance from the current null value's yearday.
 
 * ```imputation_method``` (type: str, default: "linear"), selects the imputation method to use. Available choices are 'linear', 'time', 'pad', 'nearest', 'polynomial', 'spline', 'peppanen', 'krogh', 'piecewise_polynomial', 'pchip', 'akima', 'cubicspline', and 'none'.
 
@@ -519,7 +519,7 @@ scale: ["list", "True", "False"]
 ``` 
 ### Parameters of the pipeline
 
-* ```darts_model``` (mandatory), the base architecture of the model to be trained. The possible options are:
+* ```darts_model``` (type: str, default: None, mandatory), the base architecture of the model to be trained. The possible options are:
     * NBEATS
     * NHiTS
     * Transformer
@@ -532,33 +532,32 @@ scale: ["list", "True", "False"]
     * Naive
     * ARIMA
 
-* ```hyperparams_entrypoint``` (mandatory), the entry point containing the desired hyperparameters for the selected model. The file that will be searched for the entrypoint will be config.yml if opt_test is false, and config_opt.yml otherwise. More info for the required file format above. This field can also be a string in a json-like format (smaller than 250 characters). More specifically, the examples described in the example section above, would be in the following format if given as strings:
-    * "{parameter1: value1, parameter2: value2, ...}" if no parameters require hyperparameter tuning (opt_test=false)
-    * "{parameter_not_to_be_tested: value1, parameter_range:  [range, start, end, step], parameter_list: [list, value\_1, ..., value\_n], ...}" if some parameters require hyperparameter tuning (opt_test=true)
+* ```hyperparams_entrypoint``` (type: dict, default: {"insert key": "insert value"}
+, mandatory), the dictionary containing the desired hyperparameters for the selected model. More info for the required format above.
 
-* ```cut_date_val``` (mandatory), the validation set start date (if cut_date_val=YYYYMMDD, then the validation set starts at YYYY-MM-DD 00:00:00). All values before that will be the training series. Format: str, 'YYYYMMDD'
+* ```cut_date_val``` (type: str, default: None, mandatory), the validation set start date (if cut_date_val=YYYYMMDD, then the validation set starts at YYYY-MM-DD 00:00:00). All values before that will be the training series. Format: str, 'YYYYMMDD'
 
-* ```cut_date_test``` (mandatory), the test set start date (if cut_date_test=YYYYMMDD, then the test set starts at YYYY-MM-DD 00:00:00). Values between that (non inclusive) and cut_date_val (inclusive) will be the validation series. If cut_date_test = cut_date_val, then the test and validation sets will be the same (from cut_date_test to test_end_date, both inclusive). Format: str, 'YYYYMMDD'
+* ```cut_date_test``` (type: str, default: None, mandatory), the test set start date (if cut_date_test=YYYYMMDD, then the test set starts at YYYY-MM-DD 00:00:00). Values between that (non inclusive) and cut_date_val (inclusive) will be the validation series. If cut_date_test = cut_date_val, then the test and validation sets will be the same (from cut_date_test to test_end_date, both inclusive). Format: str, 'YYYYMMDD'
 
-* ```test_end_date``` (default None), the test set ending date (if test_end_date=YYYYMMDD, then the test set ends at the last datetime of YYYY-MM-DD). Values between that and cut_date_test (both inclusive) will be the testing series. All values after that will be ignored. If None, all the timeseries from cut_date_test will be the test set. Format: str, 'YYYYMMDD'
+* ```test_end_date``` (type: str, default: None), the test set ending date (if test_end_date=YYYYMMDD, then the test set ends at the last datetime of YYYY-MM-DD). Values between that and cut_date_test (both inclusive) will be the testing series. All values after that will be ignored. If None, all the timeseries from cut_date_test will be the test set. Format: str, 'YYYYMMDD'
 
-* ```device``` (default gpu), whether to run the pipeline on the gpu, or just use the cpu. 
+* ```device``` (type: str, default: gpu), whether to run the pipeline on the gpu, or just use the cpu. 
 
-* ```retrain``` (default false), whether to retrain model during backtesting.
+* ```retrain``` (type: bool, default: false), whether to retrain model during backtesting.
 
-* ```ignore_previous_runs``` (default true), whether to ignore previous step runs while running the pipeline. If true, all stages of the pipeline will be run again. If false, and there are mlflow runs with exactly the same parameters saved on the tracking server, the pipeline will use these results instead of executing the run again.  
+* ```ignore_previous_runs``` (type: bool, default: true), whether to ignore previous step runs while running the pipeline. If true, all stages of the pipeline will be run again. If false, and there are mlflow runs with exactly the same parameters saved on the tracking server, the pipeline will use these results instead of executing the run again.  
 
-* ```scale``` (default true), whether to scale the target series
+* ```scale``` (type: bool, default: true), whether to scale the target series
 
-* ```scale_covs``` (default true), whether to scale the covariates
+* ```scale_covs``` (type: bool, default: true), whether to scale the covariates
 
-* ```n_trials``` (default 100), how many trials hyperparameter optimization will run. If we run a simple grid search, this might be bigger than the possible number of parameter combinations to be tested. In this case, DeepTSF will only run the maximum possible number of combinations.
+* ```n_trials``` (type: int, default: 100), how many trials hyperparameter optimization will run. If we run a simple grid search, this might be bigger than the possible number of parameter combinations to be tested. In this case, DeepTSF will only run the maximum possible number of combinations.
 
-* ```opt_test``` (default false), whether we are running hyperparameter optimization or not. Also, DeepTSF will check config_opt.yml for the model parameters if this is true, and config.yml otherwise.
+* ```opt_test``` (type: bool, default: false), whether we are running hyperparameter optimization or not.
 
-* ```num_workers``` (default 4), number of threads that will be used by pytorch
+* ```num_workers``` (type: int, default: 4), number of threads that will be used by pytorch
 
-* ```loss_function``` (default mape), loss function to use as objective function for optuna. Possible options are:
+* ```loss_function``` (type: str, default: mape), loss function to use as objective function for optuna. Possible options are:
     - mape
     - smape
     - mase 
@@ -567,9 +566,9 @@ scale: ["list", "True", "False"]
     - nrmse_min_max
     - nrmse_mean
 
-* ```grid_search``` (default false), whether to run an exhaustive grid search (if true) or use the tpe method in optuna.
+* ```grid_search``` (type: bool, default: false), whether to run an exhaustive grid search (if true) or use the tpe method in optuna.
 
-* ```pv_ensemble``` (default false), determines whether to subtract PV production forecasts from the training series and add it again during testing or not. Only applicable to time series of UC6. 
+* ```pv_ensemble``` (type: bool, default: false), determines whether to subtract PV production forecasts from the training series and add it again during testing or not. Only applicable to time series of UC6. 
 
 ## Evaluation and explanation
 
@@ -585,27 +584,27 @@ Additionally, it is possible to analyze the output of ML and DL models using SHa
 
 ### Parameters of the pipeline
 
-* ```forecast_horizon``` (mandatory) the number of timesteps that the model being evaluated is going to predict in each step of backtesting.
+* ```forecast_horizon``` (type: int, default: -1, mandatory) the number of timesteps that the model being evaluated is going to predict in each step of backtesting.
 
-* ```stride``` (default None), the number of time steps between two consecutive steps of backtesting. If it is None, then stride = forecast_horizon
+* ```stride``` (type: int, default: -1), the number of time steps between two consecutive steps of backtesting. If it is -1, then stride = forecast_horizon
 
-* ```shap_data_size``` (default 100), The size of shap dataset in samples. The SHAP coefficients are going to be computed for this number of random samples of the test dataset. If it is a float, it represents the proportion of samples of the test dataset that will be chosen. If it is an int, it represents the absolute number of samples to be produced.
+* ```shap_data_size``` (type: int, default: 100), The size of shap dataset in samples. The SHAP coefficients are going to be computed for this number of random samples of the test dataset. 
 
-* ```analyze_with_shap``` (default false), whether to do SHAP analysis on the model.
+* ```analyze_with_shap``` (type: bool, default: false), whether to do SHAP analysis on the model.
 
-* ```eval_series``` (mandatory if multiple=True, and evaluate_all_ts=False), on which timeseries to run the backtesting. Only for multiple timeseries. 
+* ```eval_series``` (type: str, default: None, mandatory if multiple=True, and evaluate_all_ts=False), on which timeseries to run the backtesting. Only for multiple timeseries. 
 
-* ```eval_method``` (default ts_ID, only possible options are ts_ID and ID), what ID type is specified in eval_series: if ts_ID is specified, then we look at Timeseries ID column. Else, we look at ID column. In this case, all components of the timeseries that has the component with eval_series ID are used in the evaluation step. 
+* ```eval_method``` (type: str, default: ts_ID, only possible options are ts_ID and ID), what ID type is specified in eval_series: if ts_ID is specified, then we look at Timeseries ID column. Else, we look at ID column. In this case, all components of the timeseries that has the component with eval_series ID are used in the evaluation step. 
 
-* ```evaluate_all_ts``` (default false), whether to validate the models for all timeseries, and return the mean of their metrics as a result. Only applicable for multiple time series. In this case, a file is produced (evaluation_results_all_ts) showing detailed results for all metrics and timeseries.  
+* ```evaluate_all_ts``` (type: bool, default: false), whether to validate the models for all timeseries, and return the mean of their metrics as a result. Only applicable for multiple time series. In this case, a file is produced (evaluation_results_all_ts) showing detailed results for all metrics and timeseries.  
 
-* ```shap_input_length``` (default None), The length of each sample of the dataset used during SHAP analysis. Is taken into account only if not evaluating a model with input_chunk_length as one of its parameters. In the latter case, shap_input_length=input_chunk_length
+* ```shap_input_length``` (type: int, default: -1), The length of each sample of the dataset used during SHAP analysis. Is taken into account only if not evaluating a model with input_chunk_length as one of its parameters. In the latter case, shap_input_length=input_chunk_length
 
-* ```ts_used_id``` (default None), if not None, only time series with this id will be used for training and evaluation. Applicable only on multiple time series files
+* ```ts_used_id``` (type: str, default: None), if not None, only time series with this id will be used for training and evaluation. Applicable only on multiple time series files
 
-* ```m_mase``` (default 1), the forecast horizon of the naive method used in MASE metric
+* ```m_mase``` (type: int, default: 1), the forecast horizon of the naive method used in MASE metric
 
-* ```num_samples``` (default 1), number of samples to use for evaluating/validating a probabilistic model's output
+* ```num_samples``` (type: int, default: 1), number of samples to use for evaluating/validating a probabilistic model's output
 
 # Illustrative Examples
 
