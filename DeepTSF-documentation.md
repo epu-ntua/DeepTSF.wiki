@@ -118,7 +118,7 @@ detection, and prediction (models) are summarized:
 | None                 |                            |                   |
 
 # Input format
-## Target series format 
+## Time series format 
 
 The format of the csv files DeepTSF can accept depends on the nature of the problem it is trying to solve. More specifically, in case of a single time series file, its format is:
 
@@ -168,6 +168,15 @@ The columns that can be present in the long format csv have the following meanin
               assumed that each component represents one separate series (the column is set to ID).
 * Value: The value of this component in a particular Datetime.
 
+The following example files (for the main time series tested by DeepTSF - covariates are explained further bellow) are provided in the folder example_datasets:
+* single_sample_series.csv is a single time series
+* multiple_sample_series_long.csv and multiple_sample_series_short.csv contains the same multiple time series in both accepted formats.
+* multivariate_sample_series_long.csv and multivariate_sample_series_short.csv contains the same multivariate time series in both accepted formats.
+* multiple_and_multivariate_sample_series_long.csv and multiple_and_multivariate_sample_series_short.csv contains multiple and multivariate time series in both accepted formats.
+
+
+## Time series file validation checks 
+
 The checks that are performed when validating a file are the following:
 
 Checks for non-multiple timeseries (single timeseries):
@@ -202,11 +211,6 @@ Checks for multiple timeseries:
 * All components must have the same resolution.
 * All timeseries in the dataframe must have the same number of components.
 
-The following example files (for the main time series tested by DeepTSF - covariates are explained further bellow) are provided in the folder example_datasets:
-* single_sample_series.csv is a single time series
-* multiple_sample_series_long.csv and multiple_sample_series_short.csv contains the same multiple time series in both accepted formats.
-* multivariate_sample_series_long.csv and multivariate_sample_series_short.csv contains the same multivariate time series in both accepted formats.
-* multiple_and_multivariate_sample_series_long.csv and multiple_and_multivariate_sample_series_short.csv contains multiple and multivariate time series in both accepted formats.
 
 ## Covariate series format
 In this section we are going to go into more detail about the format of the covariates that can be 
@@ -231,7 +235,7 @@ Example files are provided for future covariates in the folder example_datasets.
 * future_covs_single_long.csv and future_covs_single_short.csv contain future covariates suitable for a single (with one or many components) time series
 * future_covs_multiple_long.csv and future_covs_multiple_short.csv contain future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
 
-# DeepTSF main graphical user interface (UI)
+# DeepTSF main user interface (UI)
 The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to Dagster, which is described below. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
 
 ## Sign-In and homepage
