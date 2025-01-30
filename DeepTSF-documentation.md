@@ -236,7 +236,7 @@ Example files are provided for future covariates in the folder example_datasets.
 * future_covs_multiple_long.csv and future_covs_multiple_short.csv contain future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
 
 # DeepTSF main user interface (UI)
-The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to Dagster, which is described below. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
+The DeepTSF UI runs by default at port 3000. However, this can be modified by the user. This interface allows for a completely codeless model training experience, as long as the input files respect the already described input csv file format (otherwise an error will be thrown while uploading the file). Several operations such as downsampling, outlier detection can be performed and then the user can split the dataset and perform model training by selecting the appropriate model and its respective hyperparameters. The results of the execution can be sought to the deployed MLflow server. A quick overview of the results can be also found in the experiment tracking dashboard of the front end application. Note that only purely autoregressive models can be built through the UI (with no external variables) contrary to the Workflow orchestration interface (Dagster), which is described below. The following sub-sections describe the main functionalities of the DeepTSF front-end environment. More precisely, each page of the front-end application will be presented, along with a detailed description of the inputs and the outputs, as well as the overall functionalities it offers.
 
 ## Sign-In and homepage
 The Sign-In page optionally uses keycloak to provide the capability of logging into the dashboard, as illustrated below:
@@ -320,9 +320,9 @@ open, do not strain the backend. As a result, each section includes a
 "Refresh Live Feed" button, enabling users to re-engage with the live
 monitoring if desired.
 
-# DeepTSF Dagster UI (advanced users)
+# DeepTSF workflow orchestration interface (advanced users)
 
-DeepTSF Dagster UI is a direct way of handling and triggering the workflow stages easily, automating the argument passing process and linking the execution of each step in a sequential order, passing the proper arguments from one to another. Dagster acts as a workflow orchestration engine, where data processing and ML model training pipelines, are defined as jobs. Therefore, the execution of these jobs can be scheduled in fixed intervals, serving the needs of periodic training. This pipeline can be executed by running the job "deeptsf_dagster_job". Each stage of the pipeline is defined as a dagster multi-asset.
+The DeepTSF workflow orchestration interface is a direct way of handling and triggering the workflow stages easily, automating the argument passing process and linking the execution of each step in a sequential order, passing the proper arguments from one to another. In this interface, Dagster acts as a workflow orchestration engine, where data processing and ML model training pipelines, are defined as jobs. Therefore, the execution of these jobs can be scheduled in fixed intervals, serving the needs of periodic training. This pipeline can be executed by running the job "deeptsf_dagster_job". Each stage of the pipeline is defined as a dagster multi-asset.
 
 ![image](https://github.com/user-attachments/assets/4f3d125c-122b-4ecd-8ffa-0dd9453edc05)
 
@@ -609,7 +609,7 @@ Additionally, it is possible to analyze the output of ML and DL models using SHa
 
 # Illustrative Examples
 
-## Using the Dagster UI to train a LightGBM model with hyperparameter tuning
+## Train and tune a LightGBM model using the workflow orchestration interface.
 
 In this section, an illustrative example of the usage of the workflow
 orchestrator (Dagster) within DeepTSF is provided. Dagster provides a web user interface including, among others, information regarding the defined jobs and their runs, the defined schedules, the produced assets, as well as providing the ability to configure and execute these jobs.
