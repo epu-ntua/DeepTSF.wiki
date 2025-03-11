@@ -1,5 +1,3 @@
-# DeepTSF Documentation
-
 Welcome to the DeepTSF documentation. Use the links below to navigate between the various sections of the documentation.
 
 ## Table of Contents
