@@ -323,8 +323,6 @@ monitoring if desired.
 # DeepTSF model serving API
 A serving API endpoint is provided for model inference. This endpoint can be used for inference of any model after its pipeline run is complete. This endpoint's specification is analyzed below:
 
-# Forecast Service API Specification
-
 ## Endpoint Overview
 
 - **URL:** `/serving/get_result`
@@ -370,8 +368,7 @@ The endpoint expects a JSON body conforming to the structure defined by the `For
         "2015-04-09 23:00:00": 30400.0,
         "2015-04-10 00:00:00": 27148.0,
         "2015-04-10 01:00:00": 25257.0,
-        "2015-04-10 02:00:00": 24309.0,
-        ...
+        "2015-04-10 02:00:00": 24309.0
       }
     }
     ```
@@ -386,28 +383,24 @@ The endpoint expects a JSON body conforming to the structure defined by the `For
         "0": "2015-04-09 23:00:00",
         "1": "2015-04-10 00:00:00",
         "2": "2015-04-10 01:00:00",
-        "3": "2015-04-10 02:00:00",
-        ...
+        "3": "2015-04-10 02:00:00"
       },
       "Value": {
         "0": 10797.0,
         "1": 10141.0,
         "2": 9462.0,
-        "3": 0,
-        ...
+        "3": 0
       },
       "ID": {
         "0": "BE",
         "1": "BE",
         "2": "BE",
-        "3": "BE",
-        ...
+        "3": "BE"
       },
       "Timeseries ID": {
         "0": 0,
         "1": 0,
-        "2": 0,
-        ...
+        "2": 0
       }
     }
     ```
@@ -477,6 +470,39 @@ Similar json format is supported if format=long, for more info see the long file
     "format": "long"
 }
 ```
+
+## Response
+
+### Successful Response
+
+**Content:**  
+A JSON object where each key is a timestamp and each value is the prediction.
+
+**Example Successful Response:**
+
+```json
+{
+  "2025-03-10 00:00:00": 110,
+  "2025-03-10 01:00:00": 115,
+  "2025-03-10 02:00:00": 120
+}
+```
+
+### Error Response
+If an error occurs (e.g., during model loading or prediction), the endpoint returns an error with the following structure:
+
+```
+HTTP Status Code: 415 Unsupported Media Type
+```
+
+**Content Example:**
+
+```json
+{
+  "detail": "There was an error in inference of series: <error message>"
+}
+```
+
 
 # DeepTSF workflow orchestration interface (advanced users)
 
@@ -643,13 +669,13 @@ Where parameter and value are each model's hyperparameter, and its desired value
 
 In case the user wishes to perform hypeparameter tuning, the parameters that have to be tested must have their values in a list format as follows:
 * Format ["range", start, end, step]: a list of hyperparameter values is considered ranging from value "start" till "end" with the step being defined by the last value of the list. 
-* Format ["list", value\_1, ..., value\_n]: All the listed parameters (\{value\_1, ..., value\_n\}) are considered in the grid. 
+* Format ["list", value_1, ..., value_n]: All the listed parameters (\{value_1, ..., value_n\}) are considered in the grid. 
 
 ```
 hyperparams_entrypoint:
     parameter_not_to_be_tested: value1
     parameter_range:  ["range", start, end, step]
-    parameter_list: ["list", value\_1, ..., value\_n]
+    parameter_list: ["list", value_1, ..., value_n]
     ...
  ```
 A more specific example of this case is the following:
