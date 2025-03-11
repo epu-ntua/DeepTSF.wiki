@@ -38,7 +38,7 @@ from the following list:
 * **nearest**: Use nearest non-nan value.
 * **polynomial**: Calls [scipy.interpolate.interp1d](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.interp1d.html). Also requires the user to specify order.
 * **spline**: Calls [scipy.interpolate.UnivariateSpline](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.UnivariateSpline.html). Also requires the user to specify order.
-* **peppanen**: Weighted average of historical data and linear interpolation as proposed by Peppanen et. al. \[2\]
+* **peppanen**: Weighted average of historical data and linear interpolation as proposed by Peppanen et. al. \[1\]
 * **krogh**: Calls [scipy.interpolate.KroghInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.KroghInterpolator.html).
 * **piecewise_polynomial**: Calls [scipy.interpolate.PPoly](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PPoly.html).
 * **pchip**: Calls [scipy.interpolate.PchipInterpolator](https://docs.scipy.org/doc/scipy/reference/generated/scipy.interpolate.PchipInterpolator.html).
@@ -58,12 +58,12 @@ naive as from the documentation of Darts forecasting models. The latter
 can serve as an effective baseline depending on the seasonality of the
 time series. Hyperparameter optimization can be also triggered using the
 Optuna library. DeepTSF supports both exhaustive and Tree-Structured
-Parzen Estimator-based \[3\] hyperparameter search. The first method
+Parzen Estimator-based \[2\] hyperparameter search. The first method
 tests all possible combinations of the tested hyperparameters, while the
 second one uses probabilistic methods to explore the combinations that
 result to optimal values of the user-defined loss function. Ultimately,
 a method based on functional analysis of variance (fANOVA) and random
-forests, as proposed in \[4\], is used to calculate the importance of
+forests, as proposed in \[3\], is used to calculate the importance of
 each hyperparameter during optimization. In this context, a bar graph
 showing the aforementioned results is produced and stored as an artifact
 to MLflow.
@@ -86,7 +86,7 @@ possible for all evaluation sub-series to be tested leading to an
 average value for each one of the metrics. In this case, DeepTSF stores
 the results for all time series. Additionally, it is possible to analyze
 the output of ML and DL models using SHapley Additive exPlanations
-\[5\]. Each SHAP coefficient indicates how much the output of the model
+\[4\]. Each SHAP coefficient indicates how much the output of the model
 changes, given the current value of the corresponding feature. In
 DeepTSF’s implementation, the lags after the start of each sample are
 considered as the features of each model. Following that, a beeswarm
@@ -118,7 +118,7 @@ detection, and prediction (models) are summarized:
 | None                 |                            |                   |
 
 ## References
-[2]: Peppanen, J., Zhang, X., Grijalva, S., & Reno, M. J. (2016). Handling bad or missing smart meter data through advanced data imputation. 2016 IEEE Power and Energy Society Innovative Smart Grid Technologies Conference, ISGT 2016. https://doi.org/10.1109/ISGT.2016.7781213  <br>
-[3]: Bergstra, J., Bardenet, R., Bengio, Y., & Kégl, B. (2011). Algorithms for Hyper-Parameter Optimization. Advances in Neural Information Processing Systems, 24. https://doi.org/https://dl.acm.org/doi/10.5555/2986459.2986743  <br>
-[4]: Hutter, F., Hoos, H., & Leyton-Brown, K. (2014). An Efficient Approach for Assessing Hyperparameter Importance. In E. P. Xing & T. Jebara (Eds.), Proceedings of the 31st International Conference on Machine Learning (Vol. 32, Issue 1, pp. 754–762). PMLR.  <br>
-[5]: Lundberg, S. M., & Lee, S.-I. (2017). A Unified Approach to Interpreting Model Predictions. In I. Guyon, U. von Luxburg, S. Bengio, H. Wallach, R. Fergus, S. Vishwanathan, & R. Garnett (Eds.), Advances in Neural Information Processing Systems (Vol. 30). Curran Associates, Inc. https://proceedings.neurips.cc/paper_files/paper/2017/file/8a20a8621978632d76c43dfd28b67767-Paper.pdf 
+[1]: Peppanen, J., Zhang, X., Grijalva, S., & Reno, M. J. (2016). Handling bad or missing smart meter data through advanced data imputation. 2016 IEEE Power and Energy Society Innovative Smart Grid Technologies Conference, ISGT 2016. https://doi.org/10.1109/ISGT.2016.7781213  <br>
+[2]: Bergstra, J., Bardenet, R., Bengio, Y., & Kégl, B. (2011). Algorithms for Hyper-Parameter Optimization. Advances in Neural Information Processing Systems, 24. https://doi.org/https://dl.acm.org/doi/10.5555/2986459.2986743  <br>
+[3]: Hutter, F., Hoos, H., & Leyton-Brown, K. (2014). An Efficient Approach for Assessing Hyperparameter Importance. In E. P. Xing & T. Jebara (Eds.), Proceedings of the 31st International Conference on Machine Learning (Vol. 32, Issue 1, pp. 754–762). PMLR.  <br>
+[4]: Lundberg, S. M., & Lee, S.-I. (2017). A Unified Approach to Interpreting Model Predictions. In I. Guyon, U. von Luxburg, S. Bengio, H. Wallach, R. Fergus, S. Vishwanathan, & R. Garnett (Eds.), Advances in Neural Information Processing Systems (Vol. 30). Curran Associates, Inc. https://proceedings.neurips.cc/paper_files/paper/2017/file/8a20a8621978632d76c43dfd28b67767-Paper.pdf 
