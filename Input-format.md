@@ -49,7 +49,9 @@ The columns that can be present in the long format csv have the following meanin
 * Value: The value of this component in a particular Datetime.
 
 The following example files (for the main time series tested by DeepTSF - covariates are explained further bellow) are provided in the folder example_datasets:
-* single_sample_series.csv is a single time series
+
+
+* [single_sample_series.csv](https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/docs/example_files/single_sample_series.csv) is a single time series
 * multiple_sample_series_long.csv and multiple_sample_series_short.csv contains the same multiple time series in both accepted formats.
 * multivariate_sample_series_long.csv and multivariate_sample_series_short.csv contains the same multivariate time series in both accepted formats.
 * multiple_and_multivariate_sample_series_long.csv and multiple_and_multivariate_sample_series_short.csv contains multiple and multivariate time series in both accepted formats.
