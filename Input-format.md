@@ -54,6 +54,8 @@ The following example files (for the main time series tested by DeepTSF - covari
 * multivariate_sample_series_long.csv and multivariate_sample_series_short.csv contains the same multivariate time series in both accepted formats.
 * multiple_and_multivariate_sample_series_long.csv and multiple_and_multivariate_sample_series_short.csv contains multiple and multivariate time series in both accepted formats.
 
+Also we have [Italy.csv](https://github.com/epu-ntua/DeepTSF/blob/master/deeptsf_backend/uc2/user_datasets/Italy.csv), which is a csv file of the energy consumption of Italy
+
 
 ## Time series file validation checks 
 
