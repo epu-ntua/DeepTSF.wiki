@@ -36,7 +36,7 @@ Firstly, the dataset is loaded from s3 storage or online sources. This means tha
 
 * ```database_name``` (type: str, default: rdn_load_data), which database file to read
 
-* ```series_uri``` (type: str, default: series_uri), the uri of the online time series file to use. If series_uri is not None, and from_database is false, then this is the time series DeepTSF will use.
+* ```series_uri``` (type: str, default: None), the uri of the online time series file to use. If series_uri is not None, and from_database is false, then this is the time series DeepTSF will use.
 
 * ```series_csv``` (type: str, default: series_csv, mandatory if series_uri is None and from_database is false), the path to the s3 time series file to use. Must start with the name of the bucket that the time series was uploaded to. So, it should start with dataset-storage/ if using time series uploaded from the frontend. If series_uri has a non-default value, or if from_database is true, then series_csv has no effect.
 
