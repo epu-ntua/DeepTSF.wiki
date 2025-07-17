@@ -114,7 +114,7 @@ The parameters of the pipeline associated with this method are presented below, 
     * The week of the year
     * Whether its a holiday or not
 
-* ```convert_to_local_tz``` (type: bool, default: true), whether to convert to local time. If we have a multiple time series file, ID column is considered as the country to transform each time series' time to. If this is not a country code, then country argument is used.
+* ```convert_to_local_tz``` (type: bool, default: false), whether to convert to local time. If we have a multiple time series file, ID column is considered as the country to transform each time series' time to. If this is not a country code, then country argument is used.
 
 * ```min_non_nan_interval``` (type: int, default: 24), If after imputation there exist continuous intervals of non nan values that are smaller than min_non_nan_interval time steps, these intervals are all replaced by nan values
 
