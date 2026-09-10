@@ -3,4 +3,6 @@ The Foundation Models page lets users conduct forecasts with an pre-trained mode
 
 The advanced parameters section is optional. Batch size sets how many series are sent to the model at once, quantile levels set the probabilistic bounds returned by the model as comma separated values between 0 and 1, and the cross learning checkbox lets the model use information from all uploaded series together. When users are ready, they can press Make Predictions. The Forecasted Time Series chart then shows them actual values in red next to the forecast in blue, and the History points to display field controls how much of the past is drawn. Finally, the Download forecast button saves the predicted values as a csv file.
 
+For more detailed information about the permitted file formats, visit the [input format](https://github.com/epu-ntua/DeepTSF/wiki/Input-format#foundation-models-time-series-format) page. 
+
 <img width="2936" alt="Foundation Models page" src="https://github.com/user-attachments/assets/3d464166-8fc0-447c-955a-ed4e6d237471" title="Foundation Models page" />
