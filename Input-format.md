@@ -120,3 +120,105 @@ each time series' calendar. If the user does not provide extra future covariates
 Example files are provided for future covariates in the folder example_datasets. For past covariates, the format is the same:
 * future_covs_single_long.csv and future_covs_single_short.csv contain future covariates suitable for a single (with one or many components) time series
 * future_covs_multiple_long.csv and future_covs_multiple_short.csv contain future covariates suitable for a problem with 2 timeseries (for multiple_and_multivariate_sample_series.csv).
+
+## Foundation models time series format 
+
+### Target series 
+
+The target must be **exactly one, univariate series** in DeepTSF **single time series**
+format: a `Datetime` index column and a **single value column named exactly `Value`**.
+
+| Datetime | Value |
+| --- | --- |
+| 2015-04-09 23:00:00 | 30400.0 |
+| 2015-04-10 00:00:00 | 27148.0 |
+| 2015-04-10 01:00:00 | 25257.0 |
+
+Rules:
+
+- Timestamps are `YYYY-MM-DD HH:MM:SS` **or** `YYYY-MM-DD` (all rows must use the same one).
+- At least 2 rows; no duplicate dates; strictly chronological order.
+- `Value` must be convertible to `float`.
+- **No NaN / missing values** — gaps must be filled or dropped before upload.
+- The resolution is inferred from the data (`15min`, `1h`, `1d`, ...) and must be consistent.
+- Multiple-series and multivariate files are **rejected** as targets.
+
+### Covariates
+
+Both covariate slots are optional and independent. Because there is a single target
+series, **covariates are shared by that series**. Three layouts are accepted, selected
+per slot with the `*_multiple` and `*_format` form fields:
+
+| Layout | `*_multiple` | `*_format` | Covariates per file | Covariate name taken from |
+| --- | :---: | :---: | :---: | --- |
+| Single time series | `false` | — | exactly 1 | the value column name |
+| Multiple, `long` | `true` | `long` | many | each `ID` |
+| Multiple, `short` | `true` | `short` | many | each `ID` |
+
+#### Single time series — one covariate
+
+Same shape as the target, but the value column may have **any name**, and that name
+becomes the covariate name:
+
+| Datetime | temperature |
+| --- | --- |
+| 2015-04-09 23:00:00 | 18.964 |
+| 2015-04-10 00:00:00 | 17.712 |
+
+#### Multiple, long format — several covariates
+
+An integer `Index` column plus `Datetime`, `ID`, `Timeseries ID`, `Value`
+(column order is flexible). Use **one static `Timeseries ID`**; each **`ID` is a
+covariate name**:
+
+| Index | Datetime | ID | Timeseries ID | Value |
+| --- | --- | --- | --- | --- |
+| 0 | 2015-04-09 23:00:00 | temperature | Timeseries | 18.964 |
+| 1 | 2015-04-09 23:00:00 | hour_sin | Timeseries | -0.258819 |
+| 2 | 2015-04-09 23:00:00 | is_holiday | Timeseries | 0.0 |
+| 3 | 2015-04-10 00:00:00 | temperature | Timeseries | 17.712 |
+
+#### Multiple, short format — several covariates
+
+A `Date` column plus **one column per time of day** (`HH:MM:SS`). One row per
+covariate per day; blank cells are allowed where the series does not start or end
+on a day boundary:
+
+| Index | Date | ID | Timeseries ID | 00:00:00 | 01:00:00 | ... | 23:00:00 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 0 | 2015-04-09 | temperature | Timeseries | | | ... | 18.964 |
+| 1 | 2015-04-10 | temperature | Timeseries | 17.712 | 16.759 | ... | 19.213 |
+
+#### Covariate rules
+
+- **A covariate file must contain a single `Timeseries ID`.** More than one is rejected,
+  because there is only one target series to attach the covariates to. This is DeepTSF's
+  `future_covs_single_long.csv` layout.
+- **No NaN / missing values.**
+- **Past covariates must cover every timestamp of the target series.** They are joined to
+  the history by timestamp; uncovered timestamps become gaps.
+- **Future covariates must cover the forecast horizon** — the `timesteps_ahead` timestamps
+  *after* the last timestamp of the target series, at the same resolution. Do not upload a
+  covariate file that spans the history in this slot.
+- To use a variable as a **known-future** covariate, put it in **both** files under the
+  **same name**: over the history in the past file, over the horizon in the future file.
+- All covariates must share the target's resolution.
+
+### Worked example
+
+For a target ending at `2015-06-30 23:00:00` at `1h` resolution with `timesteps_ahead=24`:
+
+| File | Slot | Covers | Rows (3 covariates) |
+| --- | --- | --- | --- |
+| `single_sample_series.csv` | `series_file` | 2015-04-09 23:00 → 2015-06-30 23:00 | 1969 |
+| `past_covs_multiple_long.csv` | `past_covariates_file` | 2015-04-09 23:00 → 2015-06-30 23:00 | 5907 |
+| `future_covs_multiple_long.csv` | `future_covariates_file` | 2015-07-01 00:00 → 2015-07-01 23:00 | 72 |
+
+Also, users can try inputing the following example files to Chronos 2:
+
+[single_sample_series.csv](https://github.com/user-attachments/files/32048850/single_sample_series.csv)
+
+[past_covs_multiple_long.csv](https://github.com/user-attachments/files/32048830/past_covs_multiple_long.csv)
+
+[future_covs_multiple_long.csv](https://github.com/user-attachments/files/32048827/future_covs_multiple_long.csv)
+
